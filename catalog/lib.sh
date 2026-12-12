@@ -59,9 +59,46 @@ source_of() {
 repos_of() {
   local all=("${PACKAGES[@]}" "${DEPENDS[@]}")
   (( ${#all[@]} )) || return 0
-  pacman -Sp --print-format '%r/%n' "${all[@]}" 2>/dev/null \
-    | grep -E "/($(IFS='|'; echo "${all[*]}"))\$" | paste -sd' '
+  # The package each name resolves to comes last in its own list (after what it needs), even when another package
+  # provides the name (mise: mise-bin).
+  local name
+  for name in "${all[@]}"; do
+    pacman -Sp --print-format '%r/%n' "$name" 2>/dev/null | tail -1
+  done | paste -sd' '
 }
+
+# Where the item's files come from, in words, as this system's pacman would fetch them: Arch Linux ARM (or Arch
+# Linux) first, and Omarchy's repo named as such, with what it supplies, since it's a separate, smaller project.
+where_of() {
+  local source=${1:-$(source_of)} repos=${2:-$(repos_of || true)} omarchy public
+  case $source in
+    pacman|script)
+      omarchy=$(tr ' ' '\n' <<<"$repos" | sed -n 's|^omarchy/||p' | paste -sd' ')
+      public=$(tr ' ' '\n' <<<"$repos" | sed -n '/^omarchy\//d; s|/.*||p' | sort -u | paste -sd' ')
+      if [[ -n $omarchy ]]; then
+        # Omarchy's build of a package another repo also has: only because this system lists [omarchy] first.
+        local only=() also=() p
+        for p in $omarchy; do
+          if pacman -Si "$p" 2>/dev/null | grep -E '^Repository' | grep -qv omarchy; then also+=("$p"); else only+=("$p"); fi
+        done
+        printf 'From Omarchy'"'"'s package repo (pkgs.omarchy.org, signed by Omarchy): %s.' "$omarchy"
+        (( ${#only[@]} )) && printf ' %s does not package %s for %s.' "$(distro_name)" "${only[*]}" "$(uname -m)"
+        (( ${#also[@]} )) && printf ' %s also has %s; Omarchy'"'"'s build is used because this system lists [omarchy] first in /etc/pacman.conf.' "$(distro_name)" "${also[*]}"
+        [[ -n $public ]] && printf ' The rest from %s.' "$(distro_name)"
+        echo
+      elif [[ -n $public ]]; then
+        echo "From $(distro_name)'s own repos ($public)."
+      fi
+      if [[ $source == script ]]; then
+        if [[ -n ${ORIGIN:-} ]]; then echo "Downloaded from $ORIGIN."
+        elif [[ ${KIND:-} == action ]]; then echo "Commands only: nothing is downloaded."
+        else echo "Nothing is downloaded for this part: it writes settings and files that come with Apps & Helpers."; fi
+      fi ;;
+    flatpak) echo "From Flathub (flathub.org), as a sandboxed Flatpak: $(distro_name) doesn't package it for $(uname -m)." ;;
+    *) echo "${source#none: }" ;;
+  esac
+}
+distro_name() { [[ $(uname -m) == aarch64 ]] && echo "Arch Linux ARM" || echo "Arch Linux"; }
 
 # Flathub's own list of the machines an app is built for, kept for a day. No account or personal data is sent.
 flathub_has() {

@@ -123,7 +123,7 @@ ApplicationWindow {
                 Layout.margins: 10
                 clip: true
                 cellWidth: width / Math.max(1, Math.floor(width / 380))
-                cellHeight: 196
+                cellHeight: 236
                 model: window.shown()
                 ScrollBar.vertical: ScrollBar {}
                 delegate: Item {

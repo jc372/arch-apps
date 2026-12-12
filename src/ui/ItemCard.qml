@@ -14,10 +14,13 @@ Frame {
     readonly property bool available: !item.source.startsWith("none")
     readonly property bool isAction: item.installed === "action"
     readonly property bool isInstalled: item.installed === "yes"
+    // Anything from Omarchy's package repo is marked: it's a separate project from Arch Linux ARM.
+    readonly property bool fromOmarchyRepo: (" " + item.repos).includes(" omarchy/")
 
     function sourceText() {
         if (!available) return item.source.replace(/^none: /, "")
         if (item.source === "flatpak") return "Flathub: " + item.flatpak
+        if (item.source === "pacman" && fromOmarchyRepo) return "Omarchy's repo"
         if (item.source === "pacman") return item.repos
         if (item.origin) return item.origin
         if (item.repos) return item.repos
@@ -61,9 +64,26 @@ Frame {
             spacing: 4
             Repeater {
                 model: card.projects()
-                Chip { required property string modelData; text: "From " + modelData; tint: "#7a5bd6" }
+                Chip { required property string modelData; text: "In " + modelData; tint: "#7a5bd6" }
             }
-            Chip { text: card.sourceText(); tint: card.available ? "#3d7fd6" : "#c0392b" }
+            Chip {
+                text: card.sourceText()
+                tint: !card.available ? "#c0392b" : card.fromOmarchyRepo ? "#d68a1e" : "#3d7fd6"
+            }
+        }
+        // Where it will come from, in words: the full sentence is in the tooltip and the review.
+        Label {
+            visible: card.available && card.item.where !== ""
+            text: card.item.where
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
+            font.pointSize: Qt.application.font.pointSize * 0.85
+            opacity: 0.7
+            Layout.fillWidth: true
+            HoverHandler { id: whereHover }
+            ToolTip.visible: whereHover.hovered && truncated
+            ToolTip.text: card.item.where
         }
         Item { Layout.fillHeight: true }
         RowLayout {

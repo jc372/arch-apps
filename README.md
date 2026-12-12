@@ -88,3 +88,11 @@ straight away. Delete that file to see the welcome again.
 
 `docs/SOURCES.md` lists everything CachyOS, Omarchy and Bazzite offer to install and what of it runs on Arch Linux
 ARM; `tools/inventory.py` writes it.
+
+## Where each item comes from
+
+Every card, the review and `arch-apps plan` say in words where an item's files come from, as this system's pacman
+would fetch them: Arch Linux ARM's own repos, Omarchy's package repo (an orange chip; named with the packages it
+supplies and why: Arch Linux ARM doesn't package them, or this system lists `[omarchy]` first), Flathub, or a
+project's GitHub releases. arch-minimal lists Arch Linux ARM's repos first, so Omarchy's repo only fills gaps.
+The purple "In Bazzite/CachyOS/Omarchy" chips say whose installer also offers the item.

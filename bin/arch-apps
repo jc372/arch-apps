@@ -47,28 +47,43 @@ ordered() {
   printf '%s\n' "${out[@]}"
 }
 
-json() { python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$1"; }
+json() {   # a JSON string, in bash: backslash, quote and control characters escaped
+  local s=$1 out="" c i
+  s=${s//\\/\\\\}; s=${s//\"/\\\"}; s=${s//$'\n'/\\n}; s=${s//$'\t'/\\t}; s=${s//$'\r'/\\r}
+  for (( i = 0; i < ${#s}; i++ )); do
+    c=${s:i:1}
+    if [[ $c < $' ' && $c != "" ]]; then printf -v c '\\u%04x' "'$c"; fi
+    out+=$c
+  done
+  printf '"%s"\n' "$out"
+}
 
 list() {
-  local id first=1
+  local id first=1 tmp n=0
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' RETURN
   [[ ${1:-} == --json ]] && printf '[\n'
+  # Each item is looked up on its own, several at once (pacman and Flathub lookups wait more than they work); the
+  # results are printed in catalog order.
   for file in "$CATALOG"/items/*.sh; do
     id=$(basename "$file" .sh)
+    (( n++ % 8 == 0 )) && wait
     (
       load "$id"
       from=$(source_of); repos=$(repos_of || true)
       state=no; [[ $KIND == action ]] && state=action || { installed && state=yes || true; }
       if [[ ${1:-} == --json ]]; then
         (( first )) || printf ',\n'
-        printf '{"id":%s,"name":%s,"summary":%s,"category":%s,"from":%s,"kind":%s,"source":%s,"repos":%s,"flatpak":%s,"origin":%s,"needs":%s,"installed":%s}' \
+        printf '{"id":%s,"name":%s,"summary":%s,"category":%s,"from":%s,"kind":%s,"source":%s,"repos":%s,"where":%s,"flatpak":%s,"origin":%s,"needs":%s,"installed":%s}' \
           "$(json "$id")" "$(json "$NAME")" "$(json "$SUMMARY")" "$(json "$CATEGORY")" "$(json "$FROM")" "$(json "$KIND")" \
-          "$(json "$from")" "$(json "$repos")" "$(json "$FLATPAK")" "$(json "$ORIGIN")" "$(json "${NEEDS[*]}")" "$(json "$state")"
+          "$(json "$from")" "$(json "$repos")" "$(json "$(where_of "$from" "$repos")")" "$(json "$FLATPAK")" "$(json "$ORIGIN")" "$(json "${NEEDS[*]}")" "$(json "$state")"
       else
         printf '%-24s %-12s %-10s %s\n' "$id" "$CATEGORY" "$state" "$from"
       fi
-    )
+    ) >"$tmp/$(printf %03d "$n")" &
     first=0
   done
+  wait
+  cat "$tmp"/*
   [[ ${1:-} == --json ]] && printf '\n]\n'
   return 0
 }
@@ -82,6 +97,7 @@ plan() {
       if [[ $action == install ]] && installed; then say "── $NAME: already installed"; exit 0; fi
       if [[ $action == remove ]] && ! installed; then say "── $NAME: not installed"; exit 0; fi
       say "── $NAME ($id)"
+      where_of | fold -s -w 100 | sed 's/^/   /'
       if [[ $action == remove ]]; then   # removing: your part first, while what it undoes still exists
         say "As you:";  PLAN=1 user_phase "$action" | sed 's/^/  /'
         say "As root:"; PLAN=1 root_phase "$action" | sed 's/^/  /'
