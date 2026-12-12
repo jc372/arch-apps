@@ -13,6 +13,7 @@ target_link_libraries(arch-apps-gui PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Qu
 install(TARGETS arch-apps-gui RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(PROGRAMS bin/arch-apps DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY catalog/ DESTINATION ${CMAKE_INSTALL_DATADIR}/arch-apps/catalog USE_SOURCE_PERMISSIONS)
+install(DIRECTORY x86/ DESTINATION ${CMAKE_INSTALL_DATADIR}/arch-apps/x86 USE_SOURCE_PERMISSIONS)
 install(FILES data/io.github.jc372.arch-apps.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/io.github.jc372.arch-apps.policy DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
 # Opens the app once at the first login (arch-apps-gui --welcome does nothing after that).

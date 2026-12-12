@@ -10,9 +10,11 @@ Everything CachyOS (Hello and its package installer), Omarchy (its install menu)
 | ❌ | x86 only and unlikely to work (its own JIT, kernel driver, anti-cheat), or not built for ARM. |
 | ➖ | Doesn't apply to an Arch Linux ARM laptop. |
 
-**x86 apps on ARM.** FEX-Emu (in [omarchy]) runs x86 Linux programs on ARM; Steam's ARM client already uses it for games. For other x86 apps it's a do-it-yourself route today: install `fex-emu`, set up its x86 root filesystem (`FEXRootFSFetcher`), then start the app with `FEXBash` or `FEXInterpreter`. Native alternatives are named where they exist.
+**x86 apps on ARM.** FEX-Emu (in [omarchy]) runs x86 Linux programs on ARM; Steam's ARM client already uses it for games. Omarchy's `fex-emu` brings its x86 system files (`fex-emu-rootfs-arch`); an x86 program then starts as `FEX program` (Omarchy's build doesn't start x86 programs on its own). Native alternatives are named where they exist.
 
-Totals: ✅ 277, 🟡 4, 🟠 21, ❌ 25, ➖ 13
+**Scripts for x86 apps.** Rows marked *Script* link to a script in `x86/` that installs that app for you (no root) under `~/.local/share/arch-apps/x86/` and starts it through FEX-Emu. Read it first; `bash x86/<app>.sh plan` shows what it would run. `x86/lib.sh` holds what they share.
+
+Totals: ✅ 277, 🟡 9, 🟠 17, ❌ 24, ➖ 13
 
 ## Gaming
 
@@ -28,9 +30,9 @@ Totals: ✅ 277, 🟡 4, 🟠 21, ❌ 25, ➖ 13
 | **Steam** | Omarchy `gaming-steam`, CachyOS installer | ✅ [omarchy]: Steam's ARM client, which runs x86 games through FEX-Emu |
 | **umu-launcher**: Run Windows games with Proton outside Steam | Also popular `umu-launcher` | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) |
 | **itch.io**: itch.io games | Also popular `itch.io` | 🟠 x86 only (an Electron app; most itch.io games are x86 too, each its own FEX case): likely works through FEX-Emu, untested. |
-| **Minecraft (official launcher)**: Mojang's launcher | Also popular `Minecraft (official launcher)` | 🟠 x86 only (the official launcher is x86): likely works through FEX-Emu, untested. Native: Prism Launcher (native): Minecraft Java runs natively on ARM. |
+| **Minecraft (official launcher)**: Mojang's launcher | Also popular `Minecraft (official launcher)` | 🟠 x86 only (the official launcher is x86): likely works through FEX-Emu, untested. Native: Prism Launcher (native): Minecraft Java runs natively on ARM. **Script: [x86/minecraft-launcher.sh](../x86/minecraft-launcher.sh)** |
 | **Minigalaxy**: GOG games | Also popular `Minigalaxy` | 🟠 x86 only (Python and GTK; GOG's Linux games are x86, each its own FEX case): likely works through FEX-Emu, untested. Native: Heroic (Flathub ARM build). |
-| **SteamCMD** | Bazzite `get-steamcmd` | 🟠 x86 only (Steam's x86 command-line client; Steam on ARM already runs through FEX): likely works through FEX-Emu, untested. |
+| **SteamCMD** | Bazzite `get-steamcmd` | 🟠 x86 only (Steam's x86 command-line client; Steam on ARM already runs through FEX): likely works through FEX-Emu, untested. **Script: [x86/steamcmd.sh](../x86/steamcmd.sh)** |
 | **Battle.net (Wine)** | Omarchy `gaming-battlenet` | ❌ Battle.net needs x86 Wine; its games are x86 Windows games. Unlikely on ARM today |
 | **Bottles**: Windows apps and games in Wine | Also popular `Bottles` | ❌ x86 only: Wine on ARM needs an x86 Wine under FEX, which Bottles doesn't set up. Instead: Steam's Proton (Steam on ARM runs through FEX), or umu-launcher in [omarchy]. |
 | **Epic Games Launcher (Wine)** | Omarchy `gaming-epic` | ❌ x86 only: the Windows launcher in Wine. Instead: Heroic (Flathub ARM build). |
@@ -80,7 +82,7 @@ Totals: ✅ 277, 🟡 4, 🟠 21, ❌ 25, ➖ 13
 | **supertuxkart**: Kart racing game featuring Tux and his friends | CachyOS installer | ✅ [extra] |
 | **teeworlds** | CachyOS installer | ✅ Flathub ARM build: `com.teeworlds.Teeworlds` |
 | **xonotic** | CachyOS installer | ✅ Flathub ARM build: `org.xonotic.Xonotic` |
-| **osu!**: Rhythm game | Also popular `osu!` | 🟠 x86 only (a .NET game; FEX runs .NET well, but rhythm timing suffers from any stutter): likely works through FEX-Emu, untested. |
+| **osu!**: Rhythm game | Also popular `osu!` | 🟠 x86 only (a .NET game; FEX runs .NET well, but rhythm timing suffers from any stutter): likely works through FEX-Emu, untested. **Script: [x86/osu.sh](../x86/osu.sh)** |
 | **Vintage Story**: Survival sandbox | Also popular `Vintage Story` | 🟠 x86 only (a .NET game): likely works through FEX-Emu, untested. |
 
 ### Tools
@@ -128,7 +130,7 @@ Totals: ✅ 277, 🟡 4, 🟠 21, ❌ 25, ➖ 13
 | **falkon**: Cross-platform QtWebEngine browser | CachyOS installer | ✅ [extra] |
 | **Firefox** | Omarchy `browser firefox`, CachyOS installer | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) |
 | **floorp-bin**: Firefox-based web browser focused on performance and customizability | CachyOS installer | ✅ Flathub ARM build: `one.ablaze.floorp` |
-| **Google Chrome** | Omarchy `browser google-chrome` | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) |
+| **Google Chrome** | Omarchy `browser google-chrome` | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) **Script: [x86/google-chrome.sh](../x86/google-chrome.sh)** |
 | **helium-browser-bin**: Private, fast, and honest web browser based on Chromium (Latest/Stable) | CachyOS installer | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) |
 | **Ladybird** | Omarchy `browser ladybird` | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) |
 | **librewolf** | CachyOS installer | ✅ Flathub ARM build: `io.gitlab.librewolf-community` |
@@ -138,8 +140,8 @@ Totals: ✅ 277, 🟡 4, 🟠 21, ❌ 25, ➖ 13
 | **vivaldi** | CachyOS installer | ✅ Flathub ARM build: `com.vivaldi.Vivaldi` |
 | **yt-dlp for Chromium (download videos)** | Omarchy `chromium-ytdlp` | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) |
 | **Zen Browser** | Omarchy `browser zen`, CachyOS installer | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) |
-| **firefox-esr-bin**: Standalone web browser from mozilla.org - Extended Support Release | CachyOS installer | 🟠 x86 only (Mozilla's x86 build): likely works through FEX-Emu, untested. Native: Firefox (native, [extra]). |
-| **Microsoft Edge** | Omarchy `browser edge` | 🟠 x86 only (a Chromium build): likely works through FEX-Emu, untested. Native: Chromium (native). |
+| **firefox-esr-bin**: Standalone web browser from mozilla.org - Extended Support Release | CachyOS installer | 🟡 native ARM build from the vendor: Mozilla publishes Firefox ESR for Linux ARM64 (download.mozilla.org, os=linux64-aarch64). Not in a repo, so it doesn't update with the system. |
+| **Microsoft Edge** | Omarchy `browser edge` | 🟠 x86 only (a Chromium build): likely works through FEX-Emu, untested. Native: Chromium (native). **Script: [x86/microsoft-edge.sh](../x86/microsoft-edge.sh)** |
 | **firefox-pure** | CachyOS installer | ❌ Arch Linux ARM doesn't build it. Open source, so it may build on ARM from the Arch package (not done here). |
 
 ## Communication
@@ -165,10 +167,10 @@ Totals: ✅ 277, 🟡 4, 🟠 21, ❌ 25, ➖ 13
 | **Vesktop**: Discord, in an open client with an ARM build | Also popular `Vesktop` | ✅ Flathub ARM build: `dev.vencord.Vesktop` |
 | **webcord**: A Discord client implemented directly without Discord API | CachyOS installer | ✅ Flathub ARM build: `io.github.spacingbat3.webcord` |
 | **WhatsApp (ZapZap)**: WhatsApp | Also popular `WhatsApp (ZapZap)` | ✅ Flathub ARM build: `com.rtosta.zapzap` |
-| **Discord** | CachyOS installer, Also popular `Discord` | 🟠 x86 only (an Electron app): likely works through FEX-Emu, untested. Native: Vesktop (Flathub ARM build), or discord.com in the browser. |
-| **Slack** | Also popular `Slack` | 🟠 x86 only (an Electron app): likely works through FEX-Emu, untested. Native: Slack in the browser. |
-| **teamspeak3** | CachyOS installer | 🟠 x86 only (a Qt app): likely works through FEX-Emu, untested. |
-| **Zoom**: Zoom meetings | Also popular `Zoom` | 🟠 x86 only (a Qt app; camera and screen sharing are the weak spots): likely works through FEX-Emu, untested. Native: Zoom in the browser. |
+| **Discord** | CachyOS installer, Also popular `Discord` | 🟠 x86 only (an Electron app): likely works through FEX-Emu, untested. Native: Vesktop (Flathub ARM build), or discord.com in the browser. **Script: [x86/discord.sh](../x86/discord.sh)** |
+| **Slack** | Also popular `Slack` | 🟠 x86 only (an Electron app): likely works through FEX-Emu, untested. Native: Slack in the browser. **Script: [x86/slack.sh](../x86/slack.sh)** |
+| **teamspeak3** | CachyOS installer | 🟠 x86 only (a Qt app): likely works through FEX-Emu, untested. **Script: [x86/teamspeak.sh](../x86/teamspeak.sh)** |
+| **Zoom**: Zoom meetings | Also popular `Zoom` | 🟠 x86 only (a Qt app; camera and screen sharing are the weak spots): likely works through FEX-Emu, untested. Native: Zoom in the browser. **Script: [x86/zoom.sh](../x86/zoom.sh)** |
 
 ## AI and agents
 
@@ -227,7 +229,7 @@ Totals: ✅ 277, 🟡 4, 🟠 21, ❌ 25, ➖ 13
 | **vscodium**: Free/Libre Open Source Software Binaries of VSCode (git build from latest release). | CachyOS installer | ✅ Flathub ARM build: `com.vscodium.codium` |
 | **Web-based system admin** | CachyOS installer, Bazzite `cockpit` | ✅ [extra] |
 | **Zed** | Omarchy `editor-zed`, CachyOS installer | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) |
-| **JetBrains Toolbox** | Bazzite `install-jetbrains-toolbox` | 🟠 x86 only (the Toolbox is x86; the IDEs have ARM builds): likely works through FEX-Emu, untested. Native: IntelliJ IDEA Community (Flathub ARM build). |
+| **JetBrains Toolbox** | Bazzite `install-jetbrains-toolbox` | 🟡 native ARM build from the vendor: JetBrains publishes the Toolbox for Linux ARM64 (its linuxARM64 download). Not in a repo, so it doesn't update with the system. |
 | **Unity Hub**: Unity game engine | Also popular `Unity Hub` | ❌ x86 only: the editor is heavy and x86-only. Instead: Godot (native). |
 
 ## Office and notes
@@ -279,8 +281,8 @@ Totals: ✅ 277, 🟡 4, 🟠 21, ❌ 25, ➖ 13
 | **tenacity**: An easy-to-use multi-track audio editor and recorder, forked from Audacity | CachyOS installer | ✅ [extra] |
 | **Virtual surround sound** | Bazzite `setup-virtual-surround` | ✅ [extra] |
 | **Voxtype dictation** | Omarchy `dictation-voxtype` | ✅ [extra], [omarchy] |
-| **Spotify** | Also popular `Spotify` | 🟠 x86 only (a CEF (Chromium) app): likely works through FEX-Emu, untested. Native: open.spotify.com in the browser. |
-| **spotify-launcher**: Client for spotify's apt repository in Rust for Arch Linux | CachyOS installer | 🟠 x86 inside: the launcher is in the repos, but the Spotify it downloads is x86 (CEF). Likely works through FEX-Emu. Native: open.spotify.com in the browser. |
+| **Spotify** | Also popular `Spotify` | 🟠 x86 only (a CEF (Chromium) app): likely works through FEX-Emu, untested. Native: open.spotify.com in the browser. **Script: [x86/spotify.sh](../x86/spotify.sh)** |
+| **spotify-launcher**: Client for spotify's apt repository in Rust for Arch Linux | CachyOS installer | 🟠 x86 inside: the launcher is in the repos, but the Spotify it downloads is x86 (CEF). Likely works through FEX-Emu. Native: open.spotify.com in the browser. **Script: [x86/spotify.sh](../x86/spotify.sh)** |
 
 ### Video
 
@@ -351,11 +353,11 @@ Totals: ✅ 277, 🟡 4, 🟠 21, ❌ 25, ➖ 13
 | **Tailscale** | Omarchy `service-tailscale`, CachyOS installer, Bazzite `tailscale` | ✅ [extra] |
 | **Wake-on-LAN** | Bazzite `wol` | ✅ [extra] |
 | **warpinator**: LAN file sender, send and receive files across the network | CachyOS installer | ✅ [extra] |
+| **Change DNS; encrypted DNS through blocky** | CachyOS Hello `DNS server` | 🟡 AUR, declared for ARM: blocky (built on the laptop; not checked by Arch) |
+| **Resilio Sync** | Bazzite `resilio-sync` | 🟡 AUR, declared for ARM: rslsync (built on the laptop; not checked by Arch) |
+| **xdm-app**: Fast, resumable download accelerator and video downloader with HLS/DASH support | CachyOS installer | 🟡 AUR, declared for ARM: xdm-app (built on the laptop; not checked by Arch) |
 | **freedownloadmanager**: FDM is a powerful modern download accelerator and organizer. | CachyOS installer | 🟠 x86 only (a Qt app): likely works through FEX-Emu, untested. |
-| **Resilio Sync** | Bazzite `resilio-sync` | 🟠 x86 only (a plain x86 daemon): likely works through FEX-Emu, untested. Native: Syncthing (native). |
-| **xdm-app**: Fast, resumable download accelerator and video downloader with HLS/DASH support | CachyOS installer | 🟠 x86 only (.NET app): likely works through FEX-Emu, untested. |
 | **Automatic network tuning** | CachyOS Hello `tweak: bpftune` | ❌ Arch Linux ARM doesn't build it. Open source, so it may build on ARM from the Arch package (not done here). |
-| **Change DNS; encrypted DNS through blocky** | CachyOS Hello `DNS server` | ❌ Arch Linux ARM doesn't build it. Open source, so it may build on ARM from the Arch package (not done here). |
 
 ## Security and privacy
 

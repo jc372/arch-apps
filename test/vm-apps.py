@@ -49,12 +49,14 @@ try:
     vm.expect(r"FETCHED-42", timeout=120)
     asked = False
     for step in STEPS:
-        vm.send(f"bin/arch-apps {step}; echo STEP-DONE-$((6*7))=$?\r")
+        # A step starting with ! is a shell command (the x86 scripts); anything else is an arch-apps command.
+        command = step[1:] if step.startswith("!") else f"bin/arch-apps {step}"
+        vm.send(f"{command}; echo STEP-DONE-$((6*7))=$?\r")
         while True:
             found = vm.expect(r"(\[sudo\] password for tester|STEP-DONE-42=(\d+))", timeout=3600)
             if found.group(2) is not None:
                 results.append((step, int(found.group(2))))
-                print(f"{'ok  ' if found.group(2) == '0' else 'FAIL'}  arch-apps {step}  (exit {found.group(2)})", flush=True)
+                print(f"{'ok  ' if found.group(2) == '0' else 'FAIL'}  {step}  (exit {found.group(2)})", flush=True)
                 break
             vm.send(vmtest.PASSWORD + "\r")
     vm.send("sudo poweroff\r")

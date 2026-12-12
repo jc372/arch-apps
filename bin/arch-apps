@@ -13,6 +13,7 @@ set -Eeuo pipefail
 here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 if [[ -d $here/../catalog ]]; then CATALOG=$(cd "$here/../catalog" && pwd)            # running from the source tree
 else CATALOG=$(cd "$here/../share/arch-apps/catalog" && pwd); fi                        # installed
+X86=$(cd "$CATALOG/../x86" 2>/dev/null && pwd || echo "$CATALOG/../x86")   # scripts for x86 apps, run by you
 SELF=$here/$(basename "$0")
 LOG=${XDG_STATE_HOME:-$HOME/.local/state}/arch-apps/arch-apps.log
 
@@ -26,6 +27,7 @@ item_file() {
 # Loads one item into a fresh subshell's variables: always call it inside ( ).
 load() {
   NAME='' SUMMARY='' CATEGORY='Apps' FROM='arch-apps' KIND=install FLATPAK='' ORIGIN='' PACKAGES=() DEPENDS=() NEEDS=()
+  SCRIPT=''   # KIND=script: a script in x86/ that you read and run yourself; Apps & Helpers only links to it
   FILES=$CATALOG/files   # helper files items install (scripts, configs), shown in full by the app
   # shellcheck source=/dev/null
   source "$CATALOG/lib.sh"
@@ -73,9 +75,9 @@ list() {
       state=no; [[ $KIND == action ]] && state=action || { installed && state=yes || true; }
       if [[ ${1:-} == --json ]]; then
         (( first )) || printf ',\n'
-        printf '{"id":%s,"name":%s,"summary":%s,"category":%s,"from":%s,"kind":%s,"source":%s,"repos":%s,"where":%s,"flatpak":%s,"origin":%s,"needs":%s,"installed":%s}' \
+        printf '{"id":%s,"name":%s,"summary":%s,"category":%s,"from":%s,"kind":%s,"source":%s,"repos":%s,"where":%s,"flatpak":%s,"origin":%s,"needs":%s,"script":%s,"installed":%s}' \
           "$(json "$id")" "$(json "$NAME")" "$(json "$SUMMARY")" "$(json "$CATEGORY")" "$(json "$FROM")" "$(json "$KIND")" \
-          "$(json "$from")" "$(json "$repos")" "$(json "$(where_of "$from" "$repos")")" "$(json "$FLATPAK")" "$(json "$ORIGIN")" "$(json "${NEEDS[*]}")" "$(json "$state")"
+          "$(json "$from")" "$(json "$repos")" "$(json "$(where_of "$from" "$repos")")" "$(json "$FLATPAK")" "$(json "$ORIGIN")" "$(json "${NEEDS[*]}")" "$(json "${SCRIPT:+$X86/$SCRIPT}")" "$(json "$state")"
       else
         printf '%-24s %-12s %-10s %s\n' "$id" "$CATEGORY" "$state" "$from"
       fi
@@ -98,6 +100,7 @@ plan() {
       if [[ $action == remove ]] && ! installed; then say "── $NAME: not installed"; exit 0; fi
       say "── $NAME ($id)"
       where_of | fold -s -w 100 | sed 's/^/   /'
+      if [[ $KIND == script ]]; then say "   Not run from here. Read it, then run it yourself: bash $X86/$SCRIPT"; exit 0; fi
       if [[ $action == remove ]]; then   # removing: your part first, while what it undoes still exists
         say "As you:";  PLAN=1 user_phase "$action" | sed 's/^/  /'
         say "As root:"; PLAN=1 root_phase "$action" | sed 's/^/  /'
@@ -123,6 +126,11 @@ act() {
   local action=$1; shift
   local items; mapfile -t items < <(ordered "$@")
   [[ $action == remove ]] && mapfile -t items < <(printf '%s\n' "$@")   # removing never removes what others need
+  # x86 scripts are read and run by you, never from here.
+  for id in "${items[@]}"; do
+    script=$(load "$id"; [[ $KIND == script ]] && echo "$X86/$SCRIPT" || true)
+    [[ -z $script ]] || die "$id is a script you run yourself, after reading it: bash $script"
+  done
   mkdir -p "$(dirname "$LOG")"
   {
     printf '\n===== %s: arch-apps %s %s\n' "$(date '+%F %T')" "$action" "${items[*]}"
@@ -146,7 +154,13 @@ act() {
 
 case ${1:-} in
   list) shift; list "$@" ;;
-  show) cat "$(item_file "${2:?item}")" ;;
+  show)
+    cat "$(item_file "${2:?item}")"
+    script=$(load "$2"; echo "$SCRIPT")
+    if [[ -n $script ]]; then
+      printf '\n# ── %s: the script itself. Run it yourself: bash %s (add "plan" to see what it would run) ──\n\n' "$script" "$X86/$script"
+      cat "$X86/$script"
+    fi ;;
   plan) shift; [[ ${1:-} =~ ^(install|remove|run)$ ]] || die "plan install|remove|run ITEM..."; plan "$@" ;;
   install|remove|run) act "$@" ;;
   --root) shift; root_part "$@" ;;

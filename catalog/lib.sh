@@ -10,6 +10,7 @@
 #   ORIGIN                    where a script item's software comes from, when it isn't PACKAGES or FLATPAK
 #   NEEDS=(item ...)          other items installed first
 #   KIND=action               a one-off task (a fix) rather than something installed
+#   KIND=script SCRIPT=f.sh   an x86 app: x86/f.sh installs it, run by you; the app links to it and never runs it
 #
 #   root_install, user_install, root_remove, user_remove   extra steps after installing or before removing:
 #                                                          root_* run as root, user_* as you
@@ -40,6 +41,7 @@ write() {
 
 # Where an item's software comes from on this machine: "pacman", "flatpak", or "none: <reason>".
 source_of() {
+  if [[ ${KIND:-} == script ]]; then echo "x86 script"; return; fi
   if (( ${#PACKAGES[@]} )); then
     if pacman -Sp --print-format '%r' "${PACKAGES[@]}" >/dev/null 2>&1; then echo pacman; return; fi
   fi
@@ -94,6 +96,7 @@ where_of() {
         elif [[ ${KIND:-} == action ]]; then echo "Commands only: nothing is downloaded."
         else echo "Nothing is downloaded for this part: it writes settings and files that come with Apps & Helpers."; fi
       fi ;;
+    "x86 script") echo "An x86 app, run through FEX-Emu. A script installs it in your home folder (no root) from the vendor's download: open it to read it, then run it in a terminal. $ORIGIN" ;;
     flatpak) echo "From Flathub (flathub.org), as a sandboxed Flatpak: $(distro_name) doesn't package it for $(uname -m)." ;;
     *) echo "${source#none: }" ;;
   esac
@@ -114,6 +117,7 @@ flathub_has() {
 
 installed() {
   if declare -F is_installed >/dev/null; then is_installed; return; fi
+  if [[ ${KIND:-} == script ]]; then [[ -x ${XDG_DATA_HOME:-$HOME/.local/share}/arch-apps/x86/bin/${SCRIPT%.sh} ]]; return; fi
   if (( ${#PACKAGES[@]} )) && pacman -Q "${PACKAGES[@]}" >/dev/null 2>&1; then return 0; fi
   [[ -n ${FLATPAK:-} ]] && flatpak info --system "$FLATPAK" >/dev/null 2>&1
 }

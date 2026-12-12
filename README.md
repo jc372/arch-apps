@@ -101,3 +101,13 @@ would fetch them: Arch Linux ARM's own repos, Omarchy's package repo (an orange 
 supplies and why: Arch Linux ARM doesn't package them, or this system lists `[omarchy]` first), Flathub, or a
 project's GitHub releases. arch-minimal lists Arch Linux ARM's repos first, so Omarchy's repo only fills gaps.
 The purple "In Bazzite/CachyOS/Omarchy" chips say whose installer also offers the item.
+
+## x86 apps: scripts you read and run
+
+`x86/` holds a script per x86-only app that likely runs through FEX-Emu (Discord, Spotify, Slack, Zoom, Chrome,
+Edge, Mojang's Minecraft launcher, osu!, SteamCMD, TeamSpeak). Apps & Helpers lists them under "x86 apps" with an
+"Open script" button and never runs them: read one, then run it yourself (`bash x86/zoom.sh plan` first shows what
+it would do). They install for you only, under `~/.local/share/arch-apps/x86/`, need no root, check the vendor's
+SHA-256 where one is published, and record every download's SHA-256 next to the app. `x86/lib.sh` explains the
+layout, and why apps with a window use FEX's own Ubuntu 24.04 image (FEX_ROOTFS) rather than Omarchy's, which
+leaves out x86 Mesa. Each script's header says how far it has been tested.

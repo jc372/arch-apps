@@ -14,11 +14,14 @@ Frame {
     readonly property bool available: !item.source.startsWith("none")
     readonly property bool isAction: item.installed === "action"
     readonly property bool isInstalled: item.installed === "yes"
+    // An x86 app: a script you read and run yourself. The card only links to it.
+    readonly property bool isScript: item.kind === "script"
     // Anything from Omarchy's package repo is marked: it's a separate project from Arch Linux ARM.
     readonly property bool fromOmarchyRepo: (" " + item.repos).includes(" omarchy/")
 
     function sourceText() {
         if (!available) return item.source.replace(/^none: /, "")
+        if (isScript) return "x86 · script"
         if (item.source === "flatpak") return "Flathub: " + item.flatpak
         if (item.source === "pacman" && fromOmarchyRepo) return "Omarchy's repo"
         if (item.source === "pacman") return item.repos
@@ -68,7 +71,7 @@ Frame {
             }
             Chip {
                 text: card.sourceText()
-                tint: !card.available ? "#c0392b" : card.fromOmarchyRepo ? "#d68a1e" : "#3d7fd6"
+                tint: !card.available ? "#c0392b" : card.isScript ? "#1f9e8f" : card.fromOmarchyRepo ? "#d68a1e" : "#3d7fd6"
             }
         }
         // Where it will come from, in words: the full sentence is in the tooltip and the review.
@@ -95,7 +98,14 @@ Frame {
             }
             Item { Layout.fillWidth: true }
             Button {
-                visible: card.available || card.isInstalled
+                visible: card.isScript
+                text: "Open script"
+                ToolTip.visible: hovered
+                ToolTip.text: card.item.script
+                onClicked: Qt.openUrlExternally("file://" + card.item.script)
+            }
+            Button {
+                visible: !card.isScript && (card.available || card.isInstalled)
                 checkable: true
                 checked: card.choice !== ""
                 text: card.isAction ? (checked ? "✓ Will run" : "Run")

@@ -45,6 +45,19 @@ def aur(pkgs):
         found = {r["Name"]: r for r in res.get("results", [])}
         for p in chunk:
             aur_cache[p] = found.get(p)
+            if aur_cache[p]:
+                aur_cache[p]["Arch"] = srcinfo_arches(aur_cache[p].get("PackageBase") or p)
+
+def srcinfo_arches(base):
+    """The architectures a PKGBUILD declares, from the AUR's .SRCINFO (the RPC doesn't return them)."""
+    try:
+        url = "https://aur.archlinux.org/cgit/aur.git/plain/.SRCINFO?h=" + urllib.parse.quote(base)
+        req = urllib.request.Request(url, headers={"User-Agent": "arch-apps-inventory"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            text = r.read().decode(errors="replace")
+    except Exception:
+        return []
+    return sorted({line.split("=", 1)[1].strip() for line in text.splitlines() if line.strip().startswith("arch =")})
 
 flathub_cache = {}
 def flathub(app_id):
@@ -134,17 +147,25 @@ OUTLOOK = {
     "veracrypt": ("unbuilt", None, None),
     "blender": ("unbuilt", None, None),
     "handbrake": ("unbuilt", None, None),
-    "firefox-esr-bin": ("likely", "Mozilla's x86 build", "Firefox (native, [extra])"),
+    "firefox-esr-bin": ("vendor", "Mozilla publishes Firefox ESR for Linux ARM64 (download.mozilla.org, os=linux64-aarch64)", None),
+    "jetbrains-toolbox": ("vendor", "JetBrains publishes the Toolbox for Linux ARM64 (its linuxARM64 download)", None),
     "nordvpn-bin": ("likely", "a Go command-line client; its kernel side is WireGuard, which ARM has", None),
     "epic-games-launcher-bin": ("unlikely", "the Windows launcher in Wine", "Heroic (Flathub ARM build)"),
     "com.nvidia.geforcenow": ("likely", "streams in a Chromium shell", "play.geforcenow.com in Chromium"),
     "resilio-sync": ("likely", "a plain x86 daemon", "Syncthing (native)"),
     "rslsync": ("likely", "a plain x86 daemon", "Syncthing (native)"),
-    "jetbrains-toolbox": ("likely", "the Toolbox is x86; the IDEs have ARM builds", "IntelliJ IDEA Community (Flathub ARM build)"),
     "steamcmd": ("likely", "Steam's x86 command-line client; Steam on ARM already runs through FEX", None),
 }
 
-TRAPS = {"spotify-launcher"}   # in the ARM repos, yet what they run is x86
+TRAPS = {"spotify-launcher"}
+
+# x86 apps with a script in x86/ that installs them for one user and starts them through FEX-Emu. Linked from their
+# rows, to read before running.
+SCRIPTS = {"discord": "discord.sh", "com.spotify.Client": "spotify.sh", "spotify-launcher": "spotify.sh",
+           "com.slack.Slack": "slack.sh", "us.zoom.Zoom": "zoom.sh", "google-chrome": "google-chrome.sh",
+           "microsoft-edge-stable-bin": "microsoft-edge.sh", "com.mojang.Minecraft": "minecraft-launcher.sh",
+           "sh.ppy.osu": "osu.sh", "steamcmd": "steamcmd.sh",
+           "teamspeak3": "teamspeak.sh"}   # in the ARM repos, yet what they run is x86
 
 def status(pkgs, flat, manual, key):
     """(rank, text): where it comes from on Arch Linux ARM, or why not. Rank orders the rows."""
@@ -162,14 +183,17 @@ def status(pkgs, flat, manual, key):
     if missing:
         aur(missing)
     arm_aur = [p for p in missing if aur_cache.get(p) and set(aur_cache[p].get("Arch") or []) & {"aarch64", "any"}]
-    if missing and len(arm_aur) == len(missing):
-        return (1, "🟡 AUR, declared for ARM: " + ", ".join(arm_aur) + " (built on the laptop; not checked by Arch)")
+    # A Flathub ARM build (built and signed by Flathub) before an AUR one (built on the laptop from a recipe).
     flat = flat or (flathub_by_name(pkgs[0]) if pkgs else None)
     if flat and "aarch64" in flathub(flat):
         return (0, f"✅ Flathub ARM build: `{flat}`")
+    if missing and len(arm_aur) == len(missing):
+        return (1, "🟡 AUR, declared for ARM: " + ", ".join(arm_aur) + " (built on the laptop; not checked by Arch)")
     look = look or OUTLOOK.get(flat or "")
     if look and look[0] == "likely":
         return (2, f"🟠 x86 only ({look[1]}): likely works through FEX-Emu, untested." + (f" Native: {look[2]}." if look[2] else ""))
+    if look and look[0] == "vendor":
+        return (1, f"🟡 native ARM build from the vendor: {look[1]}. Not in a repo, so it doesn't update with the system.")
     if look and look[0] == "unbuilt":
         return (3, "❌ " + UNBUILT)
     if look and look[0] == "unlikely":
@@ -454,9 +478,12 @@ out = ["# Apps and helpers for Arch Linux ARM, by type", "",
        "| ❌ | x86 only and unlikely to work (its own JIT, kernel driver, anti-cheat), or not built for ARM. |",
        "| ➖ | Doesn't apply to an Arch Linux ARM laptop. |", "",
        "**x86 apps on ARM.** FEX-Emu (in [omarchy]) runs x86 Linux programs on ARM; Steam's ARM client already uses it "
-       "for games. For other x86 apps it's a do-it-yourself route today: install `fex-emu`, set up its x86 root "
-       "filesystem (`FEXRootFSFetcher`), then start the app with `FEXBash` or `FEXInterpreter`. "
+       "for games. Omarchy's `fex-emu` brings its x86 system files (`fex-emu-rootfs-arch`); an x86 program then "
+       "starts as `FEX program` (Omarchy's build doesn't start x86 programs on its own). "
        "Native alternatives are named where they exist.", "",
+       "**Scripts for x86 apps.** Rows marked *Script* link to a script in `x86/` that installs that app for you "
+       "(no root) under `~/.local/share/arch-apps/x86/` and starts it through FEX-Emu. Read it first; "
+       "`bash x86/<app>.sh plan` shows what it would run. `x86/lib.sh` holds what they share.", "",
        "Totals: " + ", ".join(f"{s} {counts.get(s, 0)}" for s in "✅🟡🟠❌➖"), ""]
 last_top = None
 for t in ORDER:
@@ -475,6 +502,8 @@ for t in ORDER:
     for rank, _, k, e, text in rows:
         desc = e["desc"].replace("|", "/")
         label = f"**{e['name']}**" + (f": {desc}" if desc and desc.lower() != e["name"].lower() else "")
+        if k in SCRIPTS:
+            text += f" **Script: [x86/{SCRIPTS[k]}](../x86/{SCRIPTS[k]})**"
         out.append(f"| {label} | {', '.join(e['by'])} | {text} |")
     out.append("")
 print("\n".join(out))
