@@ -1,0 +1,138 @@
+#!/bin/bash
+# arch-apps: install apps and helpers on an Arch system, each from a short, readable catalog file.
+#
+#   arch-apps list [--json]            every item: where it would come from on this machine, and whether it's installed
+#   arch-apps show ITEM                the item's file, exactly as it will run
+#   arch-apps plan ACTION ITEM...      print every command ACTION would run, change nothing
+#   arch-apps ACTION ITEM...           do it: ACTION is install, remove, or run (for one-off tasks such as fixes)
+#
+# The steps that need root run in one call through sudo, or pkexec when the app asks for your password
+# (ARCH_APPS_ROOT=pkexec). Root steps only ever come from the catalog installed next to this program.
+set -Eeuo pipefail
+
+here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+if [[ -d $here/../catalog ]]; then CATALOG=$(cd "$here/../catalog" && pwd)            # running from the source tree
+else CATALOG=$(cd "$here/../share/arch-apps/catalog" && pwd); fi                        # installed
+SELF=$here/$(basename "$0")
+LOG=${XDG_STATE_HOME:-$HOME/.local/state}/arch-apps/arch-apps.log
+
+die() { printf 'arch-apps: %s\n' "$*" >&2; exit 1; }
+
+item_file() {
+  [[ $1 =~ ^[a-z0-9][a-z0-9-]*$ && -f $CATALOG/items/$1.sh ]] || die "no catalog item called '$1'"
+  printf '%s\n' "$CATALOG/items/$1.sh"
+}
+
+# Loads one item into a fresh subshell's variables: always call it inside ( ).
+load() {
+  NAME='' SUMMARY='' CATEGORY='Apps' FROM='arch-apps' KIND=install FLATPAK='' ORIGIN='' PACKAGES=() DEPENDS=() NEEDS=()
+  FILES=$CATALOG/files   # helper files items install (scripts, configs), shown in full by the app
+  # shellcheck source=/dev/null
+  source "$CATALOG/lib.sh"
+  # shellcheck source=/dev/null
+  source "$(item_file "$1")"
+}
+
+# The items to act on, with what they need first, each once.
+ordered() {
+  local seen=" " out=()
+  visit() {
+    local id=$1 need
+    [[ $seen == *" $id "* ]] && return
+    seen+="$id "
+    for need in $(load "$id"; echo "${NEEDS[@]}"); do visit "$need"; done
+    out+=("$id")
+  }
+  for id in "$@"; do visit "$id"; done
+  printf '%s\n' "${out[@]}"
+}
+
+json() { python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$1"; }
+
+list() {
+  local id first=1
+  [[ ${1:-} == --json ]] && printf '[\n'
+  for file in "$CATALOG"/items/*.sh; do
+    id=$(basename "$file" .sh)
+    (
+      load "$id"
+      from=$(source_of); repos=$(repos_of || true)
+      state=no; [[ $KIND == action ]] && state=action || { installed && state=yes || true; }
+      if [[ ${1:-} == --json ]]; then
+        (( first )) || printf ',\n'
+        printf '{"id":%s,"name":%s,"summary":%s,"category":%s,"from":%s,"kind":%s,"source":%s,"repos":%s,"flatpak":%s,"origin":%s,"needs":%s,"installed":%s}' \
+          "$(json "$id")" "$(json "$NAME")" "$(json "$SUMMARY")" "$(json "$CATEGORY")" "$(json "$FROM")" "$(json "$KIND")" \
+          "$(json "$from")" "$(json "$repos")" "$(json "$FLATPAK")" "$(json "$ORIGIN")" "$(json "${NEEDS[*]}")" "$(json "$state")"
+      else
+        printf '%-24s %-12s %-10s %s\n' "$id" "$CATEGORY" "$state" "$from"
+      fi
+    )
+    first=0
+  done
+  [[ ${1:-} == --json ]] && printf '\n]\n'
+  return 0
+}
+
+# What will happen, phase by phase, without changing anything.
+plan() {
+  local action=$1; shift
+  for id in $(ordered "$@"); do
+    (
+      load "$id"
+      if [[ $action == install ]] && installed; then say "── $NAME: already installed"; exit 0; fi
+      if [[ $action == remove ]] && ! installed; then say "── $NAME: not installed"; exit 0; fi
+      say "── $NAME ($id)"
+      if [[ $action == remove ]]; then   # removing: your part first, while what it undoes still exists
+        say "As you:";  PLAN=1 user_phase "$action" | sed 's/^/  /'
+        say "As root:"; PLAN=1 root_phase "$action" | sed 's/^/  /'
+      else
+        say "As root:"; PLAN=1 root_phase "$action" | sed 's/^/  /'
+        say "As you:";  PLAN=1 user_phase "$action" | sed 's/^/  /'
+      fi
+    )
+  done
+}
+
+# The root part, in one call: sudo or pkexec runs this same program with --root. Which items need it was decided
+# before, as you: some items' state is in your home folder, which root doesn't see as you do.
+root_part() {
+  local action=$1; shift
+  [[ $EUID == 0 ]] || die "--root is the part that runs as root"
+  for id in "$@"; do
+    ( load "$id"; say "── $NAME: as root"; root_phase "$action" )
+  done
+}
+
+act() {
+  local action=$1; shift
+  local items; mapfile -t items < <(ordered "$@")
+  [[ $action == remove ]] && mapfile -t items < <(printf '%s\n' "$@")   # removing never removes what others need
+  mkdir -p "$(dirname "$LOG")"
+  {
+    printf '\n===== %s: arch-apps %s %s\n' "$(date '+%F %T')" "$action" "${items[*]}"
+    # Which items had something to do as you, decided before the root part changes anything.
+    local todo=()
+    for id in "${items[@]}"; do
+      if ( load "$id"; [[ $action == install ]] && installed && exit 1
+           [[ $action == remove ]] && ! installed && exit 1; exit 0 ); then todo+=("$id"); fi
+    done
+    (( ${#todo[@]} )) || { echo "Nothing to do."; return 0; }
+    local root=${ARCH_APPS_ROOT:-sudo}
+    as_you() { for id in "${todo[@]}"; do ( load "$id"; say "── $NAME: as you"; user_phase "$action" ); done; }
+    [[ $action == remove ]] && as_you   # removing: your part first, while what it undoes still exists
+    printf '$ %s %s --root %s %s\n' "$root" "$SELF" "$action" "${todo[*]}"
+    "$root" "$SELF" --root "$action" "${todo[@]}"
+    [[ $action == remove ]] || as_you
+    echo "Done."
+  } 2>&1 | tee -a "$LOG"
+  return "${PIPESTATUS[0]}"
+}
+
+case ${1:-} in
+  list) shift; list "$@" ;;
+  show) cat "$(item_file "${2:?item}")" ;;
+  plan) shift; [[ ${1:-} =~ ^(install|remove|run)$ ]] || die "plan install|remove|run ITEM..."; plan "$@" ;;
+  install|remove|run) act "$@" ;;
+  --root) shift; root_part "$@" ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Apps & Helpers
+GenericName=App installer
+Comment=Install apps and helpers, from CachyOS, Omarchy and Bazzite's installers, and see every command first
+Exec=arch-apps-gui
+Icon=system-software-install
+Categories=System;PackageManager;Settings;
+Keywords=install;apps;sunshine;steam;flatpak;fixes;

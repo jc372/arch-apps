@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Started by Sunshine when the "Virtual Monitor" stream ends: turns this computer's screens back on, removes the
+# virtual one, and lets Sunshine capture its default screen again.
+# From Bazzite (ublue-os/bazzite, system_files/desktop/kinoite/usr/libexec/sunshine-stop-vmon), Apache-2.0;
+# changed: Sunshine's output_name is removed rather than set (Bazzite's copy set it to an empty variable).
+set -u
+PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/sunshine-vmon.pid"
+SUNSHINE_FLATPAK_CONF="${HOME}/.var/app/dev.lizardbyte.app.Sunshine/config/sunshine/sunshine.conf"
+SUNSHINE_CONF="${HOME}/.config/sunshine/sunshine.conf"
+
+kscreen-doctor --json | jq -r '.outputs[].name' | while read -r output; do
+  kscreen-doctor "output.${output}.enable"
+  sleep 0.5
+done
+
+if [[ -f "$PIDFILE" ]]; then
+  kill "$(cat "$PIDFILE")" 2>/dev/null || true
+  rm -f "$PIDFILE"
+fi
+
+for CONF in "$SUNSHINE_FLATPAK_CONF" "$SUNSHINE_CONF"; do
+  [[ -f "$CONF" ]] && sed -i '/^output_name/d' "$CONF"
+done
+exit 0

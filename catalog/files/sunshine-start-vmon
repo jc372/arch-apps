@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Started by Sunshine when Moonlight opens "Virtual Monitor": makes a virtual screen at the client's resolution and
+# refresh rate, turns this computer's other screens off, and points Sunshine at the virtual one. KDE Plasma only.
+# From Bazzite (ublue-os/bazzite, system_files/desktop/kinoite/usr/libexec/sunshine-start-vmon), Apache-2.0;
+# changed: the process id is kept in $XDG_RUNTIME_DIR, and it stops early when not on Plasma.
+set -u
+command -v krfb-virtualmonitor >/dev/null && command -v kscreen-doctor >/dev/null || {
+  echo "sunshine-start-vmon: needs KDE Plasma (krfb-virtualmonitor, kscreen-doctor)"; exit 1; }
+
+WIDTH="${SUNSHINE_CLIENT_WIDTH:-1920}"
+HEIGHT="${SUNSHINE_CLIENT_HEIGHT:-1080}"
+FPS="${SUNSHINE_CLIENT_FPS%.*}"
+FPS="${FPS:-60}"
+FPS_MHZ=$(( FPS * 1000 ))
+RES="${WIDTH}x${HEIGHT}"
+NAME="sunshine-vmon"
+PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/sunshine-vmon.pid"
+SUNSHINE_FLATPAK_CONF="${HOME}/.var/app/dev.lizardbyte.app.Sunshine/config/sunshine/sunshine.conf"
+SUNSHINE_CONF="${HOME}/.config/sunshine/sunshine.conf"
+
+echo "Creating virtual display: $RES at $FPS Hz"
+krfb-virtualmonitor --resolution "$RES" --name "$NAME" --password "sunshinepass" --port 5905 &
+echo $! >"$PIDFILE"
+sleep 3   # for Plasma to register the new screen
+
+kscreen-doctor "output.Virtual-${NAME}.addCustomMode.${WIDTH}.${HEIGHT}.${FPS_MHZ}.full"
+
+# Turn every other screen off.
+kscreen-doctor --json | jq -r --arg vname "Virtual-$NAME" '.outputs[] | select(.name != $vname) | .name' |
+while read -r output; do
+  kscreen-doctor "output.${output}.disable"
+  sleep 0.5
+done
+
+# Tell Sunshine to capture the virtual screen.
+if [[ -f "$SUNSHINE_FLATPAK_CONF" ]]; then CONF="$SUNSHINE_FLATPAK_CONF"
+else CONF="$SUNSHINE_CONF"; mkdir -p "$(dirname "$CONF")"; touch "$CONF"; fi
+sed -i '/^output_name/d' "$CONF"
+echo "output_name = Virtual-${NAME}" >>"$CONF"

@@ -1,0 +1,243 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Pick what to install, remove or run; review every command; then watch it happen. The commands come from
+// arch-apps, so what the review shows is exactly what runs.
+ApplicationWindow {
+    id: window
+    width: 1180
+    height: 800
+    visible: true
+    title: "Apps & Helpers"
+
+    property string category: "All"
+    property var choices: ({})                 // id -> "install" | "remove" | "run"
+    readonly property var order: ["Your tools", "Streaming", "Gaming", "AI & agents", "Apps", "Development", "System", "Fixes"]
+
+    function choiceCount() { return Object.keys(choices).length }
+    function toggle(id, action) {
+        const next = Object.assign({}, choices)
+        if (next[id]) delete next[id]; else next[id] = action
+        choices = next
+    }
+    function idsFor(action) { return Object.keys(choices).filter(id => choices[id] === action) }
+    function count(cat) { return backend.items.filter(i => cat === "All" || i.category === cat).length }
+    function shown() {
+        const q = search.text.toLowerCase()
+        return backend.items.filter(i => (category === "All" || i.category === category)
+            && (q === "" || (i.name + " " + i.summary + " " + i.from).toLowerCase().includes(q)))
+            .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.name.localeCompare(b.name))
+    }
+    function review() {
+        let text = ""
+        for (const action of ["install", "remove", "run"]) {
+            const ids = idsFor(action)
+            if (ids.length) text += backend.plan(action, ids) + "\n"
+        }
+        planText.text = text.trim()
+        reviewPage.open()
+    }
+
+    header: ToolBar {
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 6
+            Label { text: "Apps & Helpers"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.3 }
+            Label {
+                text: "the useful installers from CachyOS, Omarchy and Bazzite, each one readable before it runs"
+                opacity: 0.7
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+            TextField { id: search; placeholderText: "Search"; Layout.preferredWidth: 220 }
+            ToolButton {
+                text: backend.loading ? "Checking…" : "Refresh"
+                enabled: !backend.loading
+                onClicked: backend.refresh()
+            }
+        }
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
+        ListView {
+            id: categories
+            Layout.preferredWidth: 200
+            Layout.fillHeight: true
+            model: ["All"].concat(window.order)
+            currentIndex: 0
+            delegate: ItemDelegate {
+                required property string modelData
+                required property int index
+                width: ListView.view.width
+                highlighted: window.category === modelData
+                text: modelData.replace("&", "&&") + "  (" + window.count(modelData) + ")"
+                onClicked: window.category = modelData
+            }
+        }
+        ToolSeparator { orientation: Qt.Vertical; Layout.fillHeight: true }
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+            BusyIndicator {
+                running: backend.loading && backend.items.length === 0
+                visible: running
+                Layout.alignment: Qt.AlignCenter
+                Layout.topMargin: 80
+            }
+            Label {
+                visible: backend.loading && backend.items.length === 0
+                text: "Checking what this computer can install…"
+                Layout.alignment: Qt.AlignHCenter
+            }
+            GridView {
+                id: grid
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.margins: 10
+                clip: true
+                cellWidth: width / Math.max(1, Math.floor(width / 380))
+                cellHeight: 196
+                model: window.shown()
+                ScrollBar.vertical: ScrollBar {}
+                delegate: Item {
+                    required property var modelData
+                    width: grid.cellWidth
+                    height: grid.cellHeight
+                    ItemCard {
+                        anchors.fill: parent
+                        anchors.margins: 6
+                        item: parent.modelData
+                        choice: window.choices[parent.modelData.id] || ""
+                        onToggle: action => window.toggle(item.id, action)
+                        onDetails: { detailsTitle.text = item.name; detailsText.text = backend.source(item.id); detailsPage.open() }
+                    }
+                }
+            }
+        }
+    }
+
+    footer: ToolBar {
+        visible: window.choiceCount() > 0
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 6
+            Label {
+                text: [["install", "to install"], ["remove", "to remove"], ["run", "to run"]]
+                    .map(p => window.idsFor(p[0]).length ? window.idsFor(p[0]).length + " " + p[1] : "")
+                    .filter(s => s).join(", ")
+                Layout.fillWidth: true
+            }
+            Button { text: "Clear"; flat: true; onClicked: window.choices = ({}) }
+            Button { text: "Review the commands…"; highlighted: true; onClicked: window.review() }
+        }
+    }
+
+    // Every command, before anything runs.
+    Dialog {
+        id: reviewPage
+        title: "Exactly what will run"
+        modal: true
+        anchors.centerIn: parent
+        width: window.width * 0.85
+        height: window.height * 0.85
+        ColumnLayout {
+            anchors.fill: parent
+            Label {
+                text: "\"As root\" steps run together after you type your password once. Lines starting with $ are commands; "
+                    + "nothing else runs."
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                TextArea { id: planText; readOnly: true; font.family: "monospace"; wrapMode: TextEdit.NoWrap }
+            }
+        }
+        footer: DialogButtonBox {
+            Button { text: "Back"; DialogButtonBox.buttonRole: DialogButtonBox.RejectRole }
+            Button { text: "Do it"; highlighted: true; DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole }
+        }
+        onAccepted: {
+            const actions = ["install", "remove", "run"].filter(a => window.idsFor(a).length)
+            progressPage.queue = actions
+            progressPage.open()
+            progressPage.next()
+        }
+    }
+
+    // The same output a terminal would show, live.
+    Dialog {
+        id: progressPage
+        property var queue: []
+        property bool failed: false
+        function next() {
+            if (queue.length === 0) return
+            const action = queue[0]
+            queue = queue.slice(1)
+            backend.start(action, window.idsFor(action))
+        }
+        title: backend.running ? "Working…" : (failed ? "Something failed: the log says what" : "Done")
+        modal: true
+        closePolicy: Popup.NoAutoClose
+        anchors.centerIn: parent
+        width: window.width * 0.85
+        height: window.height * 0.85
+        onOpened: failed = false
+        ScrollView {
+            id: logScroll
+            anchors.fill: parent
+            TextArea {
+                text: backend.log
+                readOnly: true
+                font.family: "monospace"
+                wrapMode: TextEdit.NoWrap
+                onTextChanged: cursorPosition = length
+            }
+        }
+        Connections {
+            target: backend
+            function onFinished(ok) {
+                if (!ok) { progressPage.failed = true; progressPage.queue = [] }
+                else if (progressPage.queue.length) progressPage.next()
+            }
+        }
+        footer: DialogButtonBox {
+            Button {
+                text: "Close"
+                enabled: !backend.running
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+        onAccepted: { if (!failed) window.choices = ({}) }
+    }
+
+    // An item's catalog file, as it will run.
+    Dialog {
+        id: detailsPage
+        modal: true
+        anchors.centerIn: parent
+        width: window.width * 0.8
+        height: window.height * 0.8
+        header: Label { id: detailsTitle; padding: 12; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.2 }
+        ColumnLayout {
+            anchors.fill: parent
+            Label {
+                text: "This is the whole item. The shared steps it uses (run, write, installing from a repo or Flathub) are in "
+                    + "catalog/lib.sh, and \"Review the commands\" shows the exact result for this computer."
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                TextArea { id: detailsText; readOnly: true; font.family: "monospace"; wrapMode: TextEdit.NoWrap }
+            }
+        }
+        footer: DialogButtonBox { standardButtons: DialogButtonBox.Close }
+    }
+}

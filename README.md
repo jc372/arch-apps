@@ -1,0 +1,79 @@
+# arch-apps: Apps & Helpers
+
+The useful installers from CachyOS, Omarchy and Bazzite, for Arch Linux and Arch Linux ARM on laptops, in one app.
+Each one is readable before it runs: the app shows the exact commands for this computer first, and does nothing
+until you agree.
+
+It's the second half of [arch-minimal](https://github.com/jc372/arch-minimal). That one installs the system and a
+lean Plasma desktop; this one adds everything else. It also works on any Arch-based system with KDE Plasma, Omarchy
+or CachyOS, on aarch64 and x86_64.
+
+## How it's built
+
+Three layers, each one readable on its own:
+
+| Layer | What it is |
+|---|---|
+| `catalog/items/*.sh` | One short bash file per item: name, summary, which project's installer it follows, its packages or Flathub app, and any extra steps. |
+| `catalog/lib.sh` | The steps every item shares: installing from the repos or Flathub, printing each command before it runs, planning without running. |
+| `bin/arch-apps` | A command-line tool that does it: `list`, `show`, `plan`, `install`, `remove`, `run`. |
+| `arch-apps-gui` | A Qt 6 / QML window over `bin/arch-apps`. It installs nothing itself: it runs the tool and shows what it prints. |
+
+    arch-apps list                          # every item, where it comes from here, installed or not
+    arch-apps show sunshine                 # the item's file
+    arch-apps plan install sunshine steam   # every command it would run, as root and as you
+    arch-apps install sunshine steam        # do it (asks for your password once)
+
+## Where each item's software comes from
+
+An item lists its packages, a Flathub app, or both. On each computer the tool checks, at the time it runs:
+
+1. **This system's repos** (Arch Linux or Arch Linux ARM, plus `[omarchy]` or `[cachyos]` where configured). pacman
+   checks every signature. The install also updates the rest of the system (`pacman -Syu`), because Arch doesn't
+   support adding packages to an out-of-date system.
+2. **Flathub**, when the repos don't have it for this machine. Flatpak and the Flathub remote are set up first if
+   they aren't already.
+3. Otherwise the card says it isn't available for this computer (Discord or Spotify on ARM, for example), and
+   offers nothing.
+
+A few items run their own steps (a GitHub release checked against its `SHA256SUMS`, a config file, a service). Those
+steps are in the item's file, and "What it runs" shows the whole file.
+
+## What's in it
+
+| Category | Items | Following |
+|---|---|---|
+| Your tools | Shrew, Agents widget | jc372's own projects (their releases must be public for others to install them) |
+| Streaming | Sunshine, virtual monitor for Sunshine, Moonlight, Tailscale | Bazzite's `ujust setup-sunshine` (the virtual monitor is its Plasma scripts), Omarchy |
+| Gaming | Steam, Heroic, RetroArch, gaming tools (MangoHud, Gamescope, GameMode), Xbox controllers | Omarchy's gaming installers, CachyOS, Bazzite |
+| AI & agents | Claude Code | Omarchy's `omarchy-install-ai-cli` |
+| Apps | Flatpak + Flathub, Firefox, LibreOffice, VLC, OBS, Obsidian, Signal, KeePassXC, LocalSend, KDE Connect | CachyOS's package installer, Omarchy |
+| Development | VS Code, Zed, mise, Docker | Omarchy's editor and dev-env installers |
+| System | Snapshots before updates (snapper + limine-snapper-sync + Btrfs Assistant), freeze protection (systemd-oomd), browser profiles in RAM, AUR helper | Omarchy, CachyOS Hello's tweaks |
+| Fixes | Update everything, remove pacman's lock, reset keyrings, remove unneeded packages, clear old packages | CachyOS Hello's fixes, Bazzite's `ujust update` |
+
+## Root
+
+The steps that need root run in one call: `sudo` in a terminal, or `pkexec` from the app, which asks for your
+password once (polkit `auth_admin_keep`, `data/io.github.jc372.arch-apps.policy`). As root, the tool only runs
+items from the catalog installed next to it.
+
+## Build and run
+
+    cmake -S . -B build && cmake --build build
+    build/arch-apps-gui                     # uses bin/arch-apps and catalog/ from this checkout
+
+For development, `ARCH_APPS_SCREENSHOT=shot.png QT_QPA_PLATFORM=offscreen build/arch-apps-gui` saves the window
+once the catalog has loaded, then quits (`ARCH_APPS_SCREENSHOT_CATEGORY=Streaming` picks the page).
+
+## Tests
+
+`test/vm-apps.py` installs, runs and removes items inside a VM installed by arch-minimal's VM test, never on the
+computer running it.
+
+## Credits
+
+- Bazzite (`ublue-os/bazzite`, Apache-2.0): the virtual monitor scripts in `catalog/files/`, changed as their
+  headers say. The license is `catalog/files/LICENSE-bazzite-Apache-2.0`.
+- Omarchy (`basecamp/omarchy`) and CachyOS (`CachyOS/CachyOS-Welcome`, `CachyOS/packageinstaller`): the choice of
+  items and their steps, written again here, with each item naming its source.

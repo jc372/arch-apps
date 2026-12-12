@@ -1,0 +1,87 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// One catalog item: what it is, which project's installer it follows, where it comes from on this machine,
+// and one button that adds it to (or takes it off) the list of changes to review.
+Frame {
+    id: card
+    required property var item
+    property string choice: ""              // "install", "remove", "run" when selected
+    signal toggle(string action)
+    signal details()
+
+    readonly property bool available: !item.source.startsWith("none")
+    readonly property bool isAction: item.installed === "action"
+    readonly property bool isInstalled: item.installed === "yes"
+
+    function sourceText() {
+        if (!available) return item.source.replace(/^none: /, "")
+        if (item.source === "flatpak") return "Flathub: " + item.flatpak
+        if (item.source === "pacman") return item.repos
+        if (item.origin) return item.origin
+        return isAction ? "Runs commands" : "Script"
+    }
+    function projects() {
+        return ["Bazzite", "CachyOS", "Omarchy"].filter(p => item.from.includes(p))
+    }
+
+    background: Rectangle {
+        radius: 8
+        color: card.choice ? Qt.alpha(palette.highlight, 0.10) : palette.base
+        border.color: card.choice ? palette.highlight : Qt.alpha(palette.text, 0.15)
+        border.width: card.choice ? 2 : 1
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 6
+        RowLayout {
+            Layout.fillWidth: true
+            Label {
+                text: card.item.name
+                font.bold: true
+                font.pointSize: Qt.application.font.pointSize * 1.1
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+            Chip { visible: card.isInstalled; text: "Installed"; tint: "#2e9d5b" }
+        }
+        Label {
+            text: card.item.summary
+            wrapMode: Text.WordWrap
+            maximumLineCount: 3
+            elide: Text.ElideRight
+            opacity: 0.85
+            Layout.fillWidth: true
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: card.projects()
+                Chip { required property string modelData; text: "From " + modelData; tint: "#7a5bd6" }
+            }
+            Chip { text: card.sourceText(); tint: card.available ? "#3d7fd6" : "#c0392b" }
+        }
+        Item { Layout.fillHeight: true }
+        RowLayout {
+            Layout.fillWidth: true
+            Button {
+                text: "What it runs"
+                flat: true
+                onClicked: card.details()
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                visible: card.available || card.isInstalled
+                checkable: true
+                checked: card.choice !== ""
+                text: card.isAction ? (checked ? "✓ Will run" : "Run")
+                    : card.isInstalled ? (checked ? "✓ Will remove" : "Remove")
+                    : (checked ? "✓ Will install" : "Install")
+                onClicked: card.toggle(card.isAction ? "run" : card.isInstalled ? "remove" : "install")
+            }
+        }
+    }
+}
