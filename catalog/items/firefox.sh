@@ -1,6 +1,6 @@
 # firefox.sh: a catalog item; catalog/lib.sh explains the format.
 NAME="Firefox"
 SUMMARY="Mozilla's web browser."
-CATEGORY="Apps"
+CATEGORY="Browsers"
 FROM="CachyOS (package installer)"
 PACKAGES=(firefox)

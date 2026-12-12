@@ -13,7 +13,9 @@ ApplicationWindow {
 
     property string category: "All"
     property var choices: ({})                 // id -> "install" | "remove" | "run"
-    readonly property var order: ["Your tools", "Streaming", "Gaming", "AI & agents", "Apps", "Development", "System", "Fixes"]
+    readonly property var order: ["Your tools", "Gaming", "Emulators", "Games", "Streaming", "Browsers", "Communication",
+        "Media", "Office & notes", "Security & privacy", "Network & sync", "AI & agents", "Development", "x86 apps",
+        "System", "Fixes"]
 
     function choiceCount() { return Object.keys(choices).length }
     function toggle(id, action) {

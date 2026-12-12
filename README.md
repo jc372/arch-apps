@@ -86,8 +86,13 @@ does that and puts the package on its USB stick; the installer adds it to the ne
 first time, it opens with a welcome banner and writes `~/.config/arch-apps/welcome-shown`; after that it exits
 straight away. Delete that file to see the welcome again.
 
-`docs/SOURCES.md` lists everything CachyOS, Omarchy and Bazzite offer to install and what of it runs on Arch Linux
-ARM; `tools/inventory.py` writes it.
+`docs/SOURCES.md` lists, by type (Gaming split into stores and launchers, emulators, games and tools; then
+streaming, browsers, communication and so on), everything CachyOS, Omarchy and Bazzite offer to install plus widely
+used apps none of them list (Prism Launcher, the major emulators, Vesktop...), and what of each runs on Arch Linux
+ARM: natively from the repos or a Flathub ARM build, or x86 only. x86-only apps carry a judgment of whether they'd
+likely run through FEX-Emu (Electron, Qt and .NET apps usually; emulators with their own JIT, kernel drivers and
+anti-cheat not), and the native alternative. `tools/inventory.py` writes it. The catalog's 71 items, in the same
+types, are the ones that run natively.
 
 ## Where each item comes from
 
