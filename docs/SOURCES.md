@@ -14,7 +14,7 @@ Everything CachyOS (Hello and its package installer), Omarchy (its install menu)
 
 **Scripts for x86 apps.** Rows marked *Script* link to a script in `x86/` that installs that app for you (no root) under `~/.local/share/arch-apps/x86/` and starts it through FEX-Emu. Read it first; `bash x86/<app>.sh plan` shows what it would run. `x86/lib.sh` holds what they share.
 
-Totals: ✅ 277, 🟡 9, 🟠 17, ❌ 24, ➖ 13
+Totals: ✅ 278, 🟡 10, 🟠 17, ❌ 23, ➖ 13
 
 ## Gaming
 
@@ -23,21 +23,22 @@ Totals: ✅ 277, 🟡 9, 🟠 17, ❌ 24, ➖ 13
 | App | Offered by | On Arch Linux ARM |
 |---|---|---|
 | **ATLauncher**: Minecraft modpacks | Also popular `ATLauncher` | ✅ Flathub ARM build: `com.atlauncher.ATLauncher` |
+| **Cartridges**: One modern library for Steam, Heroic, Lutris, Bottles, itch and more; launches each game through its own launcher | Also popular `Cartridges` | ✅ Flathub ARM build: `page.kramo.Cartridges` |
 | **Heroic Games Launcher (Epic, GOG, Amazon)** | Omarchy `gaming-heroic`, CachyOS installer | ✅ Flathub ARM build: `com.heroicgameslauncher.hgl` |
 | **Lutris** | Omarchy `gaming-lutris`, CachyOS installer | ✅ [extra] |
 | **Minecraft Bedrock Launcher**: Minecraft Bedrock (needs the Android version bought) | Also popular `Minecraft Bedrock Launcher` | ✅ Flathub ARM build: `io.mrarm.mcpelauncher` |
 | **Prism Launcher**: Minecraft Java: instances, mods, modpacks | CachyOS installer, Also popular `Prism Launcher` | ✅ [extra] |
 | **Steam** | Omarchy `gaming-steam`, CachyOS installer | ✅ [omarchy]: Steam's ARM client, which runs x86 games through FEX-Emu |
 | **umu-launcher**: Run Windows games with Proton outside Steam | Also popular `umu-launcher` | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) |
+| **Battle.net (Wine)** | Omarchy `gaming-battlenet` | 🟡 Untested: an ARM64 (Arm64EC) Proton can run x86 Windows programs, so Battle.net may run as a Heroic "add game"; games with kernel anti-cheat won't |
 | **itch.io**: itch.io games | Also popular `itch.io` | 🟠 x86 only (an Electron app; most itch.io games are x86 too, each its own FEX case): likely works through FEX-Emu, untested. |
 | **Minecraft (official launcher)**: Mojang's launcher | Also popular `Minecraft (official launcher)` | 🟠 x86 only (the official launcher is x86): likely works through FEX-Emu, untested. Native: Prism Launcher (native): Minecraft Java runs natively on ARM. **Script: [x86/minecraft-launcher.sh](../x86/minecraft-launcher.sh)** |
 | **Minigalaxy**: GOG games | Also popular `Minigalaxy` | 🟠 x86 only (Python and GTK; GOG's Linux games are x86, each its own FEX case): likely works through FEX-Emu, untested. Native: Heroic (Flathub ARM build). |
 | **SteamCMD** | Bazzite `get-steamcmd` | 🟠 x86 only (Steam's x86 command-line client; Steam on ARM already runs through FEX): likely works through FEX-Emu, untested. **Script: [x86/steamcmd.sh](../x86/steamcmd.sh)** |
-| **Battle.net (Wine)** | Omarchy `gaming-battlenet` | ❌ Battle.net needs x86 Wine; its games are x86 Windows games. Unlikely on ARM today |
-| **Bottles**: Windows apps and games in Wine | Also popular `Bottles` | ❌ x86 only: Wine on ARM needs an x86 Wine under FEX, which Bottles doesn't set up. Instead: Steam's Proton (Steam on ARM runs through FEX), or umu-launcher in [omarchy]. |
+| **Bottles**: Windows apps and games in Wine | Also popular `Bottles` | ❌ x86 only: only the x86 app is published, and it manages x86 Wine builds; Windows games themselves run on ARM through an ARM64 (Arm64EC) Proton. Instead: Heroic (ARM build) with an ARM64 Proton, or Steam's ARM64 Proton. |
 | **Epic Games Launcher (Wine)** | Omarchy `gaming-epic` | ❌ x86 only: the Windows launcher in Wine. Instead: Heroic (Flathub ARM build). |
-| **Faugus Launcher**: Windows games through umu/Proton | Also popular `Faugus Launcher` | ❌ x86 only: launches x86 Wine/Proton. Instead: Steam's Proton, or umu-launcher in [omarchy]. |
-| **PortProton**: Windows games in Wine/Proton | Also popular `PortProton` | ❌ x86 only: same as Bottles: x86 Wine under FEX. Instead: Steam's Proton. |
+| **Faugus Launcher**: Windows games through umu/Proton | Also popular `Faugus Launcher` | ❌ x86 only: only the x86 app is published, with x86 Proton builds. Instead: Heroic (ARM build) with an ARM64 Proton, or Steam's ARM64 Proton. |
+| **PortProton**: Windows games in Wine/Proton | Also popular `PortProton` | ❌ x86 only: same as Bottles: x86 app, x86 Wine builds. Instead: Heroic (ARM build) with an ARM64 Proton. |
 | **Roblox (Sober)**: Roblox | Also popular `Roblox (Sober)` | ❌ x86 only: Roblox's Android x86 build, with anti-cheat. |
 | **CachyOS's gaming bundle** | CachyOS Hello `install: gaming packages` | ➖ CachyOS meta package; see the Gaming items |
 | **cachyos-gaming-applications** | CachyOS installer | ➖ CachyOS's own |

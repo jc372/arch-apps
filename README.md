@@ -91,7 +91,7 @@ streaming, browsers, communication and so on), everything CachyOS, Omarchy and B
 used apps none of them list (Prism Launcher, the major emulators, Vesktop...), and what of each runs on Arch Linux
 ARM: natively from the repos or a Flathub ARM build, or x86 only. x86-only apps carry a judgment of whether they'd
 likely run through FEX-Emu (Electron, Qt and .NET apps usually; emulators with their own JIT, kernel drivers and
-anti-cheat not), and the native alternative. `tools/inventory.py` writes it. The catalog's 71 items, in the same
+anti-cheat not), and the native alternative. `tools/inventory.py` writes it. The catalog's 72 native items, in the same
 types, are the ones that run natively.
 
 ## Where each item comes from
