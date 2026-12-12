@@ -77,3 +77,14 @@ computer running it.
   headers say. The license is `catalog/files/LICENSE-bazzite-Apache-2.0`.
 - Omarchy (`basecamp/omarchy`) and CachyOS (`CachyOS/CachyOS-Welcome`, `CachyOS/packageinstaller`): the choice of
   items and their steps, written again here, with each item naming its source.
+
+## Packaging and the first login
+
+`packaging/PKGBUILD` builds the package from this checkout (`cd packaging && makepkg`). arch-minimal's image build
+does that and puts the package on its USB stick; the installer adds it to the new system. The package installs
+`/etc/xdg/autostart/io.github.jc372.arch-apps-welcome.desktop`, which runs `arch-apps-gui --welcome` at login: the
+first time, it opens with a welcome banner and writes `~/.config/arch-apps/welcome-shown`; after that it exits
+straight away. Delete that file to see the welcome again.
+
+`docs/SOURCES.md` lists everything CachyOS, Omarchy and Bazzite offer to install and what of it runs on Arch Linux
+ARM; `tools/inventory.py` writes it.

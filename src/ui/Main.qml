@@ -82,6 +82,29 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
+            Frame {
+                id: welcomeBanner
+                visible: welcome
+                Layout.fillWidth: true
+                Layout.margins: 10
+                Layout.bottomMargin: 0
+                background: Rectangle { radius: 8; color: Qt.alpha(palette.highlight, 0.12); border.color: palette.highlight }
+                RowLayout {
+                    anchors.fill: parent
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Label { text: "Welcome to your new Arch Linux"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.2 }
+                        Label {
+                            text: "The install gave you the system, the desktop and your laptop's Snapdragon support. Everything else "
+                                + "comes from here: pick what you want, and each one shows the exact commands before it runs. "
+                                + "This opens once; later, find Apps & Helpers in the menu."
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+                    }
+                    Button { text: "Got it"; onClicked: welcomeBanner.visible = false }
+                }
+            }
             BusyIndicator {
                 running: backend.loading && backend.items.length === 0
                 visible: running

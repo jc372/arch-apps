@@ -57,9 +57,10 @@ source_of() {
 
 # Which repo each package comes from, for the app to show ("extra/moonlight-qt omarchy/sunshine").
 repos_of() {
-  (( ${#PACKAGES[@]} )) || return 0
-  pacman -Sp --print-format '%r/%n' "${PACKAGES[@]}" 2>/dev/null \
-    | grep -E "/($(IFS='|'; echo "${PACKAGES[*]}"))\$" | paste -sd' '
+  local all=("${PACKAGES[@]}" "${DEPENDS[@]}")
+  (( ${#all[@]} )) || return 0
+  pacman -Sp --print-format '%r/%n' "${all[@]}" 2>/dev/null \
+    | grep -E "/($(IFS='|'; echo "${all[*]}"))\$" | paste -sd' '
 }
 
 # Flathub's own list of the machines an app is built for, kept for a day. No account or personal data is sent.

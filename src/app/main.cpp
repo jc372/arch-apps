@@ -2,7 +2,11 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QQuickWindow>
+#include <QStandardPaths>
 #include <QTimer>
 #include <cstdio>
 
@@ -11,9 +15,20 @@ int main(int argc, char *argv[]) {
     app.setApplicationName("arch-apps");
     app.setApplicationDisplayName("Apps & Helpers");
     app.setDesktopFileName("io.github.jc372.arch-apps");
+    // --welcome: started at login by /etc/xdg/autostart. Opens once, the first time; after that it does nothing.
+    const bool welcome = app.arguments().contains("--welcome");
+    if (welcome) {
+        const QString marker = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+            + "/arch-apps/welcome-shown";
+        if (QFileInfo::exists(marker)) return 0;
+        QDir().mkpath(QFileInfo(marker).path());
+        QFile file(marker);
+        if (file.open(QIODevice::WriteOnly)) file.write("Apps & Helpers opened at the first login; delete this to see it again.\n");
+    }
     Backend backend;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("backend", &backend);
+    engine.rootContext()->setContextProperty("welcome", welcome);
     engine.loadFromModule("ArchApps", "Main");
     if (engine.rootObjects().isEmpty()) return 1;
     // For development: ARCH_APPS_SCREENSHOT=file.png saves the window once the catalog has loaded, then quits.

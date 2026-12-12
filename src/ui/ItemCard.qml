@@ -20,6 +20,7 @@ Frame {
         if (item.source === "flatpak") return "Flathub: " + item.flatpak
         if (item.source === "pacman") return item.repos
         if (item.origin) return item.origin
+        if (item.repos) return item.repos
         return isAction ? "Runs commands" : "Script"
     }
     function projects() {
