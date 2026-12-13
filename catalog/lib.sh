@@ -122,6 +122,20 @@ installed() {
   [[ -n ${FLATPAK:-} ]] && flatpak info --system "$FLATPAK" >/dev/null 2>&1
 }
 
+# An app installed some other way (an AppImage, a build unpacked into ~/.local/opt): a launcher entry of its own in
+# your applications folder or /usr/local's, with the item's name. Prints the entry. Such a copy is yours: arch-apps
+# never installs a second one next to it, and never removes it.
+by_hand() {
+  [[ ${KIND:-} == action || ${KIND:-} == script ]] && return 1
+  local folder file
+  for folder in "${XDG_DATA_HOME:-$HOME/.local/share}/applications" /usr/local/share/applications; do
+    for file in "$folder"/*.desktop; do
+      [[ -f $file ]] && grep -qxF "Name=$NAME" "$file" && { printf '%s\n' "$file"; return 0; }
+    done
+  done
+  return 1
+}
+
 # ── The root part of installing and removing. Runs as root. ──────────────────────────────────────────────────────
 
 root_phase() {   # root_phase install|remove|run

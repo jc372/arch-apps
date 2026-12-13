@@ -72,7 +72,8 @@ list() {
     (
       load "$id"
       from=$(source_of); repos=$(repos_of || true)
-      state=no; [[ $KIND == action ]] && state=action || { installed && state=yes || true; }
+      state=no
+      if [[ $KIND == action ]]; then state=action; elif installed; then state=yes; elif by_hand >/dev/null; then state=manual; fi
       if [[ ${1:-} == --json ]]; then
         (( first )) || printf ',\n'
         printf '{"id":%s,"name":%s,"summary":%s,"category":%s,"from":%s,"kind":%s,"source":%s,"repos":%s,"where":%s,"flatpak":%s,"origin":%s,"needs":%s,"script":%s,"installed":%s}' \
@@ -97,6 +98,9 @@ plan() {
     (
       load "$id"
       if [[ $action == install ]] && installed; then say "── $NAME: already installed"; exit 0; fi
+      if [[ $action != run ]] && ! installed && hand=$(by_hand); then
+        say "── $NAME: installed by hand ($hand). It's yours: arch-apps doesn't install a second copy or remove it."; exit 0
+      fi
       if [[ $action == remove ]] && ! installed; then say "── $NAME: not installed"; exit 0; fi
       say "── $NAME ($id)"
       where_of | fold -s -w 100 | sed 's/^/   /'
@@ -137,7 +141,7 @@ act() {
     # Which items had something to do as you, decided before the root part changes anything.
     local todo=()
     for id in "${items[@]}"; do
-      if ( load "$id"; [[ $action == install ]] && installed && exit 1
+      if ( load "$id"; [[ $action == install ]] && { installed || by_hand >/dev/null; } && exit 1
            [[ $action == remove ]] && ! installed && exit 1; exit 0 ); then todo+=("$id"); fi
     done
     (( ${#todo[@]} )) || { echo "Nothing to do."; return 0; }

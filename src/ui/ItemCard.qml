@@ -14,6 +14,8 @@ Frame {
     readonly property bool available: !item.source.startsWith("none")
     readonly property bool isAction: item.installed === "action"
     readonly property bool isInstalled: item.installed === "yes"
+    // Installed some other way (its own launcher entry, such as a build in ~/.local/opt): left alone.
+    readonly property bool isManual: item.installed === "manual"
     // An x86 app: a script you read and run yourself. The card only links to it.
     readonly property bool isScript: item.kind === "script"
     // Anything from Omarchy's package repo is marked: it's a separate project from Arch Linux ARM.
@@ -53,6 +55,7 @@ Frame {
                 Layout.fillWidth: true
             }
             Chip { visible: card.isInstalled; text: "Installed"; tint: "#2e9d5b" }
+            Chip { visible: card.isManual; text: "Installed by hand"; tint: "#2e9d5b" }
         }
         Label {
             text: card.item.summary
@@ -105,7 +108,7 @@ Frame {
                 onClicked: Qt.openUrlExternally("file://" + card.item.script)
             }
             Button {
-                visible: !card.isScript && (card.available || card.isInstalled)
+                visible: !card.isScript && !card.isManual && (card.available || card.isInstalled)
                 checkable: true
                 checked: card.choice !== ""
                 text: card.isAction ? (checked ? "✓ Will run" : "Run")
