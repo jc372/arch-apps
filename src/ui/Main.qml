@@ -13,7 +13,7 @@ ApplicationWindow {
 
     property string category: "All"
     property var choices: ({})                 // id -> "install" | "remove" | "run"
-    readonly property var order: ["Your tools", "Gaming", "Emulators", "Games", "Streaming", "Browsers", "Communication",
+    readonly property var order: ["jc372's tools", "Gaming", "Emulators", "Games", "Streaming", "Browsers", "Communication",
         "Media", "Office & notes", "Security & privacy", "Network & sync", "AI & agents", "Development", "x86 apps",
         "System", "Fixes"]
 
@@ -105,6 +105,34 @@ ApplicationWindow {
                         }
                     }
                     Button { text: "Got it"; onClicked: welcomeBanner.visible = false }
+                }
+            }
+            // jc372's tools: what they are, and where their code is.
+            Frame {
+                visible: window.category === "jc372's tools"
+                Layout.fillWidth: true
+                Layout.margins: 10
+                Layout.bottomMargin: 0
+                background: Rectangle { radius: 8; color: Qt.alpha(palette.highlight, 0.08); border.color: palette.mid }
+                ColumnLayout {
+                    anchors.fill: parent
+                    Label { text: "jc372's tools"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.15 }
+                    Label {
+                        text: "Tools by jc372, the author of this installer and Apps & Helpers, made while running Arch Linux on "
+                            + "Snapdragon laptops (the ASUS Zenbook A16 and Vivobook S15). Free and open source, MIT license. "
+                            + "Each installs from its GitHub release, checked against the release's SHA256SUMS.<br>"
+                            + "<a href=\"https://github.com/jc372/shrew\">Shrew</a>: a system monitor that also watches the kernel "
+                            + "log for the problems seen on the A16. "
+                            + "<a href=\"https://github.com/jc372/widgets\">Widgets</a>: Plasma panel widgets for AI agent usage, "
+                            + "battery and power, and Tailscale. "
+                            + "<a href=\"https://github.com/jc372/arch-minimal\">arch-minimal</a>: the installer this system came from. "
+                            + "<a href=\"https://github.com/jc372/arch-apps\">Apps &amp; Helpers</a>: this app."
+                        textFormat: Text.StyledText
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                        onLinkActivated: link => Qt.openUrlExternally(link)
+                        HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                    }
                 }
             }
             BusyIndicator {

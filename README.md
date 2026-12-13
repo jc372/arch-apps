@@ -43,7 +43,7 @@ steps are in the item's file, and "What it runs" shows the whole file.
 
 | Category | Items | Following |
 |---|---|---|
-| Your tools | Shrew, Agents widget | jc372's own projects (their releases must be public for others to install them) |
+| jc372's tools | Shrew (system monitor that watches the kernel log for the problems seen on the Zenbook A16), Widgets for Plasma (Agents, Power, Tailscale) | jc372's own projects: [shrew](https://github.com/jc372/shrew), [widgets](https://github.com/jc372/widgets) |
 | Streaming | Sunshine, virtual monitor for Sunshine, Moonlight, Tailscale | Bazzite's `ujust setup-sunshine` (the virtual monitor is its Plasma scripts), Omarchy |
 | Gaming | Steam, Heroic, RetroArch, gaming tools (MangoHud, Gamescope, GameMode), Xbox controllers | Omarchy's gaming installers, CachyOS, Bazzite |
 | AI & agents | Claude Code | Omarchy's `omarchy-install-ai-cli` |
