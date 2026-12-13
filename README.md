@@ -49,7 +49,7 @@ steps are in the item's file, and "What it runs" shows the whole file.
 | AI & agents | Claude Code | Omarchy's `omarchy-install-ai-cli` |
 | Apps | Flatpak + Flathub, Firefox, LibreOffice, VLC, OBS, Obsidian, Signal, KeePassXC, LocalSend, KDE Connect | CachyOS's package installer, Omarchy |
 | Development | VS Code, Zed, mise, Docker | Omarchy's editor and dev-env installers |
-| System | Snapshots before updates (snapper + limine-snapper-sync + Btrfs Assistant), freeze protection (systemd-oomd), browser profiles in RAM, AUR helper | Omarchy, CachyOS Hello's tweaks |
+| System | Snapshots before updates (snapper + limine-snapper-sync + Btrfs Assistant), freeze protection (systemd-oomd), browser profiles in RAM, AUR helper, virtual machines (virt-manager + libvirt + QEMU; ARM guests on ARM laptops) | Omarchy, CachyOS Hello's tweaks, Arch Wiki |
 | Fixes | Update everything, remove pacman's lock, reset keyrings, remove unneeded packages, clear old packages | CachyOS Hello's fixes, Bazzite's `ujust update` |
 
 ## Root
