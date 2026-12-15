@@ -46,11 +46,31 @@ steps are in the item's file, and "What it runs" shows the whole file.
 | jc372's tools | Shrew (system monitor that watches the kernel log for the problems seen on the Zenbook A16), Widgets for Plasma (Agents, Power, Tailscale) | jc372's own projects: [shrew](https://github.com/jc372/shrew), [widgets](https://github.com/jc372/widgets) |
 | Streaming | Sunshine, virtual monitor for Sunshine, Moonlight, Tailscale | Bazzite's `ujust setup-sunshine` (the virtual monitor is its Plasma scripts), Omarchy |
 | Gaming | Steam, Heroic, RetroArch, gaming tools (MangoHud, Gamescope, GameMode), Xbox controllers | Omarchy's gaming installers, CachyOS, Bazzite |
-| AI & agents | Claude Code | Omarchy's `omarchy-install-ai-cli` |
+| AI & agents | Claude Code; on the Zenbook A16, Hexagon NPU | Omarchy's `omarchy-install-ai-cli`; Omarchy's `fastrpc` and A16 firmware with arch-minimal's driver fix |
 | Apps | Flatpak + Flathub, Firefox, LibreOffice, VLC, OBS, Obsidian, Signal, KeePassXC, LocalSend, KDE Connect | CachyOS's package installer, Omarchy |
 | Development | VS Code, Zed, mise, Docker | Omarchy's editor and dev-env installers |
 | System | Snapshots before updates (snapper + limine-snapper-sync + Btrfs Assistant), freeze protection (systemd-oomd), browser profiles in RAM, AUR helper, virtual machines (virt-manager + libvirt + QEMU; ARM guests on ARM laptops) | Omarchy, CachyOS Hello's tweaks, Arch Wiki |
 | Fixes | Update everything, remove pacman's lock, reset keyrings, remove unneeded packages, clear old packages | CachyOS Hello's fixes, Bazzite's `ujust update` |
+
+## Items for one laptop
+
+An item made for particular hardware has a `for_this_machine` step (`catalog/lib.sh`). On other computers it isn't
+listed, and installing it is refused; removing it always works.
+
+**Hexagon NPU (Zenbook A16)** (`catalog/items/hexagon-npu.sh`) is the first. It sets up the A16's NPU for programs
+such as llama.cpp's Hexagon backend:
+
+- `fastrpc` from [omarchy]: Qualcomm's FastRPC library, its `cdsprpcd` service, and the `fastrpc` group that may open
+  the NPU, which your account joins. Its patches make the A16's "Queue Monitor" DSP firmware work.
+- `asus-zenbook-a16-firmware`: from 1.312.4500.0-6 it has the NPU's DSP shells. Until [omarchy] publishes that
+  version, programs can't start on the NPU (error `0x8000054f`).
+- `fastrpc-reclaim-dkms`, built on your computer from
+  [arch-minimal's `packages/fastrpc-reclaim-dkms`](https://github.com/jc372/arch-minimal/tree/main/packages/fastrpc-reclaim-dkms)
+  at a pinned commit: a fix to the kernel's FastRPC driver, so a program interrupted while the NPU works for it
+  (Ctrl-C, a timeout) no longer leaks its NPU memory until the next reboot. It builds only for kernel 7.3.6; on
+  another kernel the stock driver is used until the package is updated.
+
+Restart after installing it. Shrew's GPU & NPU page shows whether your apps can reach the NPU.
 
 ## Root
 

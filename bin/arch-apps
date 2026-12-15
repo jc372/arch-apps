@@ -35,6 +35,13 @@ load() {
   source "$(item_file "$1")"
 }
 
+# Items made for other hardware can't be installed or run here; removing them always works.
+check_here() {
+  local action=$1 id; shift
+  [[ $action == remove ]] && return 0
+  for id in "$@"; do ( load "$id"; for_here ) || die "$id isn't for this computer"; done
+}
+
 # The items to act on, with what they need first, each once.
 ordered() {
   local seen=" " out=()
@@ -61,7 +68,7 @@ json() {   # a JSON string, in bash: backslash, quote and control characters esc
 }
 
 list() {
-  local id first=1 tmp n=0
+  local id tmp n=0 sep='' part
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' RETURN
   [[ ${1:-} == --json ]] && printf '[\n'
   # Each item is looked up on its own, several at once (pacman and Flathub lookups wait more than they work); the
@@ -71,11 +78,11 @@ list() {
     (( n++ % 8 == 0 )) && wait
     (
       load "$id"
+      for_here || exit 0   # made for other hardware: not listed here
       from=$(source_of); repos=$(repos_of || true)
       state=no
       if [[ $KIND == action ]]; then state=action; elif installed; then state=yes; elif by_hand >/dev/null; then state=manual; fi
       if [[ ${1:-} == --json ]]; then
-        (( first )) || printf ',\n'
         printf '{"id":%s,"name":%s,"summary":%s,"category":%s,"from":%s,"kind":%s,"source":%s,"repos":%s,"where":%s,"flatpak":%s,"origin":%s,"needs":%s,"script":%s,"installed":%s}' \
           "$(json "$id")" "$(json "$NAME")" "$(json "$SUMMARY")" "$(json "$CATEGORY")" "$(json "$FROM")" "$(json "$KIND")" \
           "$(json "$from")" "$(json "$repos")" "$(json "$(where_of "$from" "$repos")")" "$(json "$FLATPAK")" "$(json "$ORIGIN")" "$(json "${NEEDS[*]}")" "$(json "${SCRIPT:+$X86/$SCRIPT}")" "$(json "$state")"
@@ -83,10 +90,13 @@ list() {
         printf '%-24s %-12s %-10s %s\n' "$id" "$CATEGORY" "$state" "$from"
       fi
     ) >"$tmp/$(printf %03d "$n")" &
-    first=0
   done
   wait
-  cat "$tmp"/*
+  if [[ ${1:-} == --json ]]; then   # objects joined with commas, skipping the items not listed here
+    for part in "$tmp"/*; do [[ -s $part ]] || continue; printf '%s' "$sep"; cat "$part"; sep=$',\n'; done
+  else
+    cat "$tmp"/*
+  fi
   [[ ${1:-} == --json ]] && printf '\n]\n'
   return 0
 }
@@ -94,6 +104,7 @@ list() {
 # What will happen, phase by phase, without changing anything.
 plan() {
   local action=$1; shift
+  check_here "$action" "$@"
   for id in $(ordered "$@"); do
     (
       load "$id"
@@ -121,6 +132,7 @@ plan() {
 root_part() {
   local action=$1; shift
   [[ $EUID == 0 ]] || die "--root is the part that runs as root"
+  check_here "$action" "$@"
   for id in "$@"; do
     ( load "$id"; say "── $NAME: as root"; root_phase "$action" )
   done
@@ -128,6 +140,7 @@ root_part() {
 
 act() {
   local action=$1; shift
+  check_here "$action" "$@"
   local items; mapfile -t items < <(ordered "$@")
   [[ $action == remove ]] && mapfile -t items < <(printf '%s\n' "$@")   # removing never removes what others need
   # x86 scripts are read and run by you, never from here.

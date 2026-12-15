@@ -16,6 +16,8 @@
 #                                                          root_* run as root, user_* as you
 #   root_run, user_run        the steps of an action
 #   is_installed              when pacman or flatpak can't tell (exit 0 = installed)
+#   for_this_machine          for an item made for particular hardware: exit 0 on the computers it's for. Elsewhere
+#                             it isn't listed, and installing it is refused. device_tree_is helps.
 #
 # Steps must not depend on what the install itself changes (whether a package is installed yet, say): the review
 # runs them with PLAN=1 beforehand, and has to show the same commands that will run.
@@ -101,6 +103,15 @@ where_of() {
     *) echo "${source#none: }" ;;
   esac
 }
+# Whether this computer's device tree names it COMPATIBLE (Arm laptops: "asus,zenbook-a16-ux3607oa"). Read-only.
+device_tree_is() {
+  local file=/sys/firmware/devicetree/base/compatible
+  [[ -r $file ]] && tr '\0' '\n' <"$file" | grep -qxF "$1"
+}
+
+# Whether the item is for this computer: true unless it has a for_this_machine that says no.
+for_here() { ! declare -F for_this_machine >/dev/null || for_this_machine; }
+
 distro_name() { [[ $(uname -m) == aarch64 ]] && echo "Arch Linux ARM" || echo "Arch Linux"; }
 
 # Flathub's own list of the machines an app is built for, kept for a day. No account or personal data is sent.
