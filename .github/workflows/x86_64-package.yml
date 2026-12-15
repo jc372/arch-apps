@@ -1,0 +1,61 @@
+# The x86_64 package for a release. The aarch64 package is built on an Arch Linux ARM machine (README, "Releases");
+# Arch's official container is x86_64 only. Runs when a release is published, or by hand for an existing one.
+name: x86_64 package
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release to add the x86_64 package to (v0.1.0.rN)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: pacman -Syu --noconfirm --needed base-devel git cmake qt6-base qt6-declarative github-cli python
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0   # the package version counts the commits
+      - name: Build the package
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          useradd -m builder
+          chown -R builder "$GITHUB_WORKSPACE"
+          su builder -c "git config --global --add safe.directory '$GITHUB_WORKSPACE' && cd '$GITHUB_WORKSPACE/packaging' && PKGEXT=.pkg.tar.zst makepkg -f"
+          mkdir -p dist && mv packaging/arch-apps-*-x86_64.pkg.tar.zst dist/
+          ls dist
+      - name: The package is the release's version
+        run: ls dist/arch-apps-${TAG#v}.g*-x86_64.pkg.tar.zst
+      - name: The installed package runs, with x86 apps from Flathub
+        run: |
+          pacman -U --noconfirm dist/*.pkg.tar.zst
+          arch-apps status
+          arch-apps list --json > list.json
+          python3 -I -c '
+          import json
+          items = {i["id"]: i for i in json.load(open("list.json"))}
+          assert "fex-emu" not in items and "steamcmd" not in items, "ARM-only items listed on x86_64"
+          assert "hexagon-npu" not in items, "the A16 item listed elsewhere"
+          for id in ("discord", "spotify", "zoom"):
+              assert items[id]["kind"] != "script" and items[id]["source"] == "flatpak", (id, items[id]["source"])
+          print(len(items), "items")'
+      - name: Add it to the release, with its line in SHA256SUMS
+        run: |
+          cd dist
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p SHA256SUMS
+          grep -v -- '-x86_64\.pkg\.tar\.zst$' SHA256SUMS > sums || true
+          sha256sum arch-apps-*-x86_64.pkg.tar.zst >> sums
+          mv sums SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber arch-apps-*-x86_64.pkg.tar.zst SHA256SUMS

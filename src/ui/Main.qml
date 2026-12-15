@@ -14,7 +14,7 @@ ApplicationWindow {
     property string category: "All"
     property var choices: ({})                 // id -> "install" | "remove" | "run"
     readonly property var order: ["jc372's tools", "Gaming", "Emulators", "Games", "Streaming", "Browsers", "Communication",
-        "Media", "Office & notes", "Security & privacy", "Network & sync", "AI & agents", "Development", "x86 apps",
+        "Media", "Office & notes", "Security & privacy", "Network & sync", "AI & agents", "Development",
         "System", "Fixes"]
 
     function choiceCount() { return Object.keys(choices).length }

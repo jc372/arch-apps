@@ -78,6 +78,14 @@ The steps that need root run in one call: `sudo` in a terminal, or `pkexec` from
 password once (polkit `auth_admin_keep`, `data/io.github.jc372.arch-apps.policy`). As root, the tool only runs
 items from the catalog installed next to it, or from a downloaded catalog that passed the checks below.
 
+## Releases
+
+The app is released as packages on GitHub (tags `v0.1.0.rN`, with `SHA256SUMS`). The aarch64 package is built on an
+Arch Linux ARM machine (`cd packaging && makepkg`) and the release is published with it; publishing starts the
+**x86_64 package** workflow, which builds that package in Arch's official container, installs and checks it, and adds
+it and its line in `SHA256SUMS` to the release. Catalog releases (`catalog-*` tags, below) are separate: they update
+installed apps' items without a new package.
+
 ## Catalog updates
 
 The catalog (`catalog/`: the items and `lib.sh`) can be updated without a new version of the app: **Update catalog**
@@ -156,12 +164,16 @@ supplies and why: Arch Linux ARM doesn't package them, or this system lists `[om
 project's GitHub releases. arch-minimal lists Arch Linux ARM's repos first, so Omarchy's repo only fills gaps.
 The purple "In Bazzite/CachyOS/Omarchy" chips say whose installer also offers the item.
 
-## x86 apps: scripts you read and run
+## x86 apps on ARM: scripts you read and run
 
-`x86/` holds a script per x86-only app that likely runs through FEX-Emu (Discord, Spotify, Slack, Zoom, Chrome,
-Edge, Mojang's Minecraft launcher, osu!, SteamCMD, TeamSpeak). Apps & Helpers lists them under "x86 apps" with an
-"Open script" button and never runs them: read one, then run it yourself (`bash x86/zoom.sh plan` first shows what
-it would do). They install for you only, under `~/.local/share/arch-apps/x86/`, need no root, check the vendor's
+Some popular apps have no ARM build: Discord, Spotify, Slack, Zoom, Edge, Mojang's Minecraft launcher, osu!,
+TeamSpeak and SteamCMD. Each is listed in its own category (Communication, Media, Browsers, Games, Gaming). On x86_64
+it installs from Flathub like any other app. On ARM, while Flathub has no ARM build of it, its card is marked **x86**:
+it runs through FEX-Emu (in System), from a script in `x86/`. When Flathub adds an ARM build, the item uses it instead,
+as Chrome's now does. SteamCMD and FEX-Emu are listed on ARM only.
+
+Apps & Helpers shows those scripts with an "Open script" button and never runs them: read one, then run it yourself
+(`bash x86/zoom.sh plan` first shows what it would do). They install for you only, under `~/.local/share/arch-apps/x86/`, need no root, check the vendor's
 SHA-256 where one is published, and record every download's SHA-256 next to the app. `x86/lib.sh` explains the
 layout, and why apps with a window use FEX's own Ubuntu 24.04 image (FEX_ROOTFS) rather than Omarchy's, which
 leaves out x86 Mesa. Each script's header says how far it has been tested.

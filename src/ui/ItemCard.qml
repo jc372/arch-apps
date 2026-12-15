@@ -16,14 +16,14 @@ Frame {
     readonly property bool isInstalled: item.installed === "yes"
     // Installed some other way (its own launcher entry, such as a build in ~/.local/opt): left alone.
     readonly property bool isManual: item.installed === "manual"
-    // An x86 app: a script you read and run yourself. The card only links to it.
+    // An x86 app on ARM, through FEX-Emu: a script you read and run yourself. The card only links to it.
     readonly property bool isScript: item.kind === "script"
     // Anything from Omarchy's package repo is marked: it's a separate project from Arch Linux ARM.
     readonly property bool fromOmarchyRepo: (" " + item.repos).includes(" omarchy/")
 
     function sourceText() {
         if (!available) return item.source.replace(/^none: /, "")
-        if (isScript) return "x86 · script"
+        if (isScript) return "Script you run"
         if (item.source === "flatpak") return "Flathub: " + item.flatpak
         if (item.source === "pacman" && fromOmarchyRepo) return "Omarchy's repo"
         if (item.source === "pacman") return item.repos
@@ -53,6 +53,14 @@ Frame {
                 font.pointSize: Qt.application.font.pointSize * 1.1
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+            }
+            Chip {
+                visible: card.isScript
+                text: "x86"
+                tint: "#1f9e8f"
+                HoverHandler { id: x86Hover }
+                ToolTip.visible: x86Hover.hovered
+                ToolTip.text: "An x86 app: it runs on ARM through FEX-Emu (in System)"
             }
             Chip { visible: card.item.mark === "new"; text: "New"; tint: "#3d7fd6" }
             Chip { visible: card.item.mark === "changed"; text: "Changed"; tint: "#d68a1e" }

@@ -19,7 +19,7 @@
 # Omarchy's image, and your FEX settings are put back as they were. It goes when the last x86 app is removed.
 #
 # FEX-Emu comes from Omarchy's package repo (fex-emu, with its x86 system files in fex-emu-rootfs-arch): install it
-# with Apps & Helpers (x86 apps → FEX-Emu) or `sudo pacman -S fex-emu`. These scripts never ask for root.
+# with Apps & Helpers (System → FEX-Emu) or `sudo pacman -S fex-emu`. These scripts never ask for root.
 #
 # Whether an app works through FEX is a judgment from how it's built, not a promise: Electron, Qt and .NET apps
 # usually do. If one doesn't start, its launcher prints FEX's error; `bash x86/<app>.sh remove` cleans up.
@@ -42,7 +42,7 @@ run() { printf '  $ %s\n' "$*"; (( PLAN )) || "$@"; }
 need_fex() {
   command -v FEX >/dev/null && return 0
   (( PLAN )) && { say "  (FEX-Emu isn't installed yet: the install would stop here until it is.)"; return 0; }
-  die "FEX-Emu isn't installed. Install it with Apps & Helpers (x86 apps → FEX-Emu), or: sudo pacman -S fex-emu"
+  die "FEX-Emu isn't installed. Install it with Apps & Helpers (System → FEX-Emu), or: sudo pacman -S fex-emu"
 }
 
 # FEX needs 4 KiB memory pages. Snapdragon kernels use them; on a 16 KiB kernel (Apple chips), userpages gives the
