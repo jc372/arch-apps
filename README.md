@@ -76,7 +76,41 @@ Restart after installing it. Shrew's GPU & NPU page shows whether your apps can 
 
 The steps that need root run in one call: `sudo` in a terminal, or `pkexec` from the app, which asks for your
 password once (polkit `auth_admin_keep`, `data/io.github.jc372.arch-apps.policy`). As root, the tool only runs
-items from the catalog installed next to it.
+items from the catalog installed next to it, or from a downloaded catalog that passed the checks below.
+
+## Catalog updates
+
+The catalog (`catalog/`: the items and `lib.sh`) can be updated without a new version of the app: **Update catalog**
+in the app, or `arch-apps update` in a terminal. Nothing is downloaded until you ask.
+
+**What it does.** It fetches the catalog releases from this repository: git tags named `catalog-YYYY.MM.DD`, and
+nothing else. It takes the newest, checks it, and unpacks its `catalog/` and `x86/` into `/var/lib/arch-apps/current`.
+The catalog it replaces is kept in `/var/lib/arch-apps/previous`, so the app can show what changed.
+
+**Why it asks for your password.** Items run as root when you install them. If the catalog were kept somewhere your
+account can write to, any program running as you could change an item and have it run as root at your next install.
+So it's kept where only root can write, and writing there needs root. Before using a downloaded catalog, the tool
+checks that every file in it is owned by root, writable by no one else, and not a link. If not, it uses the catalog
+that came with the app.
+
+**Why it's trusted.** Each catalog release is a tag signed with the project's catalog key, an SSH key used only for
+this. Its public half ships with the app (`data/catalog-signers`, installed as `/usr/share/arch-apps/catalog-signers`).
+A tag that isn't signed, or is signed with any other key, is refused, and so is anything changed after signing, because
+the signature covers the commit and with it every file. The download also has to be in the catalog format this app
+runs (`catalog/FORMAT`), and it's never older than the catalog in use. If any check fails, nothing changes.
+
+**What changed.** After an update the app lists what's new, changed or removed. New and changed items are marked, and
+"What it runs" shows the change. `arch-apps status` and `arch-apps diff ITEM` show the same in a terminal.
+
+**Going back.** `sudo rm -rf /var/lib/arch-apps` returns to the catalog that came with the app.
+
+**Making a release** (maintainers): commit the catalog changes, then sign and push a tag from that commit:
+
+    git -c gpg.format=ssh -c user.signingkey=~/.ssh/arch-apps-catalog tag -s catalog-2026.12.15 -m "Catalog 2026.12.15"
+    git push origin catalog-2026.12.15
+
+A change that older apps can't run (a new step in `lib.sh` that items use, say) raises the number in `catalog/FORMAT`
+and the `FORMAT` in `bin/arch-apps` together; apps that run the old format keep their catalog until they're updated.
 
 ## Build and run
 

@@ -7,7 +7,7 @@ pkgdesc="Apps & Helpers: install apps and helpers from readable catalog files, s
 arch=(aarch64 x86_64)
 url="https://github.com/jc372/arch-apps"
 license=(MIT)
-depends=(bash curl pacman polkit python qt6-base qt6-declarative)
+depends=(bash curl git openssh pacman polkit python qt6-base qt6-declarative)
 optdepends=('flatpak: apps from Flathub (installed on first use)')
 makedepends=(cmake)
 

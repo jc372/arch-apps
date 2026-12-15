@@ -1,6 +1,7 @@
 #include "backend.h"
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -19,10 +20,32 @@ static QString findTool() {
 
 Backend::Backend(QObject *parent) : QObject(parent), m_tool(findTool()) {}
 
+static QString seenFile() {
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/arch-apps/catalog-seen";
+}
+
+void Backend::readCatalog() {
+    m_catalog = QJsonDocument::fromJson(capture({"status", "--json"}).toUtf8()).object().toVariantMap();
+    QFile seen(seenFile());
+    m_catalog["seen"] = seen.open(QIODevice::ReadOnly) && QString::fromUtf8(seen.readAll()).trimmed() == m_catalog.value("tag").toString();
+    emit catalogChanged();
+}
+
+void Backend::dismissCatalogNews() {
+    QDir().mkpath(QFileInfo(seenFile()).path());
+    QFile seen(seenFile());
+    if (seen.open(QIODevice::WriteOnly)) seen.write(m_catalog.value("tag").toString().toUtf8() + "\n");
+    m_catalog["seen"] = true;
+    emit catalogChanged();
+}
+
+QString Backend::diff(const QString &id) { return capture({"diff", id}); }
+
 void Backend::refresh() {
     if (m_loading) return;
     m_loading = true;
     emit loadingChanged();
+    readCatalog();
     auto *process = new QProcess(this);
     connect(process, &QProcess::finished, this, [this, process] {
         const auto doc = QJsonDocument::fromJson(process->readAllStandardOutput());

@@ -5,14 +5,42 @@
 #   arch-apps show ITEM                the item's file, exactly as it will run
 #   arch-apps plan ACTION ITEM...      print every command ACTION would run, change nothing
 #   arch-apps ACTION ITEM...           do it: ACTION is install, remove, or run (for one-off tasks such as fixes)
+#   arch-apps update                   download the newest signed catalog (as root: see "Catalog updates" in the README)
+#   arch-apps status [--json]          which catalog is in use, and what its last update changed
+#   arch-apps diff ITEM                what the last catalog update changed in an item
 #
 # The steps that need root run in one call through sudo, or pkexec when the app asks for your password
 # (ARCH_APPS_ROOT=pkexec). Root steps only ever come from the catalog installed next to this program.
 set -Eeuo pipefail
 
 here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
-if [[ -d $here/../catalog ]]; then CATALOG=$(cd "$here/../catalog" && pwd)            # running from the source tree
-else CATALOG=$(cd "$here/../share/arch-apps/catalog" && pwd); fi                        # installed
+# Catalog updates: signed git tags (catalog-YYYY.MM.DD) on this repo, kept where only root can change them.
+STATE=/var/lib/arch-apps
+REMOTE=https://github.com/jc372/arch-apps.git
+FORMAT=1   # the catalog format this program runs (catalog/FORMAT); a catalog in any other format is refused
+# Tests only: their own state folder, remote and key. Never as root, whose catalog, source and key are fixed.
+TESTING=0
+if [[ $EUID != 0 && -n ${ARCH_APPS_STATE:-} ]]; then TESTING=1 STATE=$ARCH_APPS_STATE REMOTE=${ARCH_APPS_REMOTE:-$REMOTE}; fi
+if [[ -d $here/../catalog ]]; then                                                       # running from the source tree
+  PACKAGED=$(cd "$here/../catalog" && pwd); SIGNERS=$here/../data/catalog-signers; SOURCE_TREE=1
+else                                                                                      # installed
+  PACKAGED=$(cd "$here/../share/arch-apps/catalog" && pwd); SIGNERS=$here/../share/arch-apps/catalog-signers; SOURCE_TREE=0
+fi
+[[ $TESTING == 1 && -n ${ARCH_APPS_SIGNERS:-} ]] && SIGNERS=$ARCH_APPS_SIGNERS
+
+# A downloaded catalog is used only in this program's format, and only if root alone can change it: every folder
+# and file owned by root, none writable by anyone else, no symbolic links.
+trusted() {
+  local dir=$1
+  [[ -f $dir/catalog/FORMAT && $(<"$dir/catalog/FORMAT") == "$FORMAT" ]] || return 1
+  [[ $TESTING == 1 ]] && return 0
+  [[ -z $(find "$STATE" -maxdepth 0 \( ! -user root -o -perm /022 \) -print -quit) ]] &&
+    [[ -z $(find "$dir" \( -type l -o ! -user root -o -perm /022 \) -print -quit) ]]
+}
+CATALOG=$PACKAGED IN_USE=packaged
+if { [[ $SOURCE_TREE == 0 ]] || [[ $TESTING == 1 ]]; } && trusted "$STATE/current"; then
+  CATALOG=$STATE/current/catalog IN_USE=downloaded
+fi
 X86=$(cd "$CATALOG/../x86" 2>/dev/null && pwd || echo "$CATALOG/../x86")   # scripts for x86 apps, run by you
 SELF=$here/$(basename "$0")
 LOG=${XDG_STATE_HOME:-$HOME/.local/state}/arch-apps/arch-apps.log
@@ -68,8 +96,10 @@ json() {   # a JSON string, in bash: backslash, quote and control characters esc
 }
 
 list() {
-  local id tmp n=0 sep='' part
+  local id tmp n=0 sep='' part new_ids changed_ids
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' RETURN
+  # What the last catalog update added or changed, marked on the cards.
+  new_ids=" $(changes new) " changed_ids=" $(changes changed) "
   [[ ${1:-} == --json ]] && printf '[\n'
   # Each item is looked up on its own, several at once (pacman and Flathub lookups wait more than they work); the
   # results are printed in catalog order.
@@ -80,12 +110,14 @@ list() {
       load "$id"
       for_here || exit 0   # made for other hardware: not listed here
       from=$(source_of); repos=$(repos_of || true)
-      state=no
+      state=no mark=''
+      [[ $new_ids == *" $id "* ]] && mark=new
+      [[ $changed_ids == *" $id "* ]] && mark=changed
       if [[ $KIND == action ]]; then state=action; elif installed; then state=yes; elif by_hand >/dev/null; then state=manual; fi
       if [[ ${1:-} == --json ]]; then
-        printf '{"id":%s,"name":%s,"summary":%s,"category":%s,"from":%s,"kind":%s,"source":%s,"repos":%s,"where":%s,"flatpak":%s,"origin":%s,"needs":%s,"script":%s,"installed":%s}' \
+        printf '{"id":%s,"name":%s,"summary":%s,"category":%s,"from":%s,"kind":%s,"source":%s,"repos":%s,"where":%s,"flatpak":%s,"origin":%s,"needs":%s,"script":%s,"installed":%s,"mark":%s}' \
           "$(json "$id")" "$(json "$NAME")" "$(json "$SUMMARY")" "$(json "$CATEGORY")" "$(json "$FROM")" "$(json "$KIND")" \
-          "$(json "$from")" "$(json "$repos")" "$(json "$(where_of "$from" "$repos")")" "$(json "$FLATPAK")" "$(json "$ORIGIN")" "$(json "${NEEDS[*]}")" "$(json "${SCRIPT:+$X86/$SCRIPT}")" "$(json "$state")"
+          "$(json "$from")" "$(json "$repos")" "$(json "$(where_of "$from" "$repos")")" "$(json "$FLATPAK")" "$(json "$ORIGIN")" "$(json "${NEEDS[*]}")" "$(json "${SCRIPT:+$X86/$SCRIPT}")" "$(json "$state")" "$(json "$mark")"
       else
         printf '%-24s %-12s %-10s %s\n' "$id" "$CATEGORY" "$state" "$from"
       fi
@@ -99,6 +131,95 @@ list() {
   fi
   [[ ${1:-} == --json ]] && printf '\n]\n'
   return 0
+}
+
+# ── Catalog updates ───────────────────────────────────────────────────────────────────────────────────────────────
+
+# The ids the catalog in use got in its update: changes new|changed|removed (none for the packaged catalog).
+changes() {
+  [[ $IN_USE == downloaded && -f $STATE/current/update.json ]] || return 0
+  python3 -I -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1])).get(sys.argv[2], [])))' "$STATE/current/update.json" "$1"
+}
+
+status() {
+  local file=$STATE/current/update.json
+  [[ $IN_USE == downloaded && -f $file ]] || file=/dev/null
+  python3 -I - "$file" "$IN_USE" "$([[ -s $SIGNERS ]] && grep -qv '^#' "$SIGNERS" && echo 1 || echo 0)" "${1:-}" <<'EOF'
+import json, sys
+path, in_use, key, form = sys.argv[1:]
+data = {} if path == "/dev/null" else json.load(open(path))
+data.update({"catalog": in_use, "canUpdate": key == "1"})
+if form == "--json":
+    print(json.dumps(data))
+elif in_use == "packaged":
+    print("Catalog: the one that came with Apps & Helpers" + ("" if key == "1" else " (this build has no key to check updates with)"))
+else:
+    print(f"Catalog: {data['tag']}, downloaded {data['date']}")
+    for name in ("new", "changed", "removed"):
+        if data.get(name): print(f"  {name}: {' '.join(data[name])}")
+EOF
+}
+
+# What the last update changed in ITEM: the catalog before it (the previous download, or the packaged one) against now.
+item_diff() {
+  local id=$1 before
+  [[ $IN_USE == downloaded ]] || { echo "The catalog in use came with the app: nothing has changed it."; return 0; }
+  if [[ -d $STATE/previous/catalog ]]; then before=$STATE/previous/catalog; else before=$PACKAGED; fi
+  [[ $id =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "no catalog item called '$id'"
+  if [[ ! -f $before/items/$id.sh ]]; then echo "New in this catalog update."; return 0; fi
+  diff -u --label "before the update" --label "now" "$before/items/$id.sh" "$CATALOG/items/$id.sh" || true
+}
+
+# The root part of "update": download the newest catalog tag, check its signature and format, and swap it in. Any
+# failure leaves the catalog in use as it was.
+update_root() {
+  [[ $EUID == 0 || $TESTING == 1 ]] || die "--root is the part that runs as root"
+  umask 022
+  local repo=$STATE/repo.git tag old='' format allow=()
+  [[ $TESTING == 1 ]] || allow=(-c protocol.allow=never -c protocol.https.allow=always)
+  grep -qsv '^#' "$SIGNERS" || die "this build has no catalog key ($SIGNERS), so it can't check a download"
+  mkdir -p "$STATE"
+  [[ -d $repo ]] || git init --quiet --bare "$repo"
+  echo "Download the catalog releases (signed tags) from $REMOTE:"
+  git --git-dir="$repo" "${allow[@]}" fetch --quiet --force --prune --no-tags "$REMOTE" '+refs/tags/catalog-*:refs/tags/catalog-*' \
+    || die "couldn't reach $REMOTE: nothing changed"
+  tag=$(git --git-dir="$repo" tag -l 'catalog-*' --sort=-version:refname | head -1)
+  [[ -n $tag ]] || die "$REMOTE has no catalog releases yet: nothing changed"
+  [[ -f $STATE/current/update.json ]] && old=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag"])' "$STATE/current/update.json")
+  if [[ $old == "$tag" ]]; then echo "Already the newest catalog: $tag."; return 0; fi
+  if [[ -n $old && $(printf '%s\n%s\n' "$old" "$tag" | sort -V | tail -1) == "$old" ]]; then
+    echo "The catalog in use ($old) is newer than the newest one there ($tag): kept."; return 0
+  fi
+  echo "Check $tag's signature against the catalog key:"
+  git --git-dir="$repo" cat-file tag "$tag" 2>/dev/null | grep -qx -- '-----BEGIN SSH SIGNATURE-----' \
+    || die "$tag isn't signed with an SSH key, as catalog releases are: nothing changed"
+  if ! git --git-dir="$repo" -c gpg.ssh.allowedSignersFile="$SIGNERS" verify-tag "$tag" 2>&1 | sed 's/^/  /'; then
+    die "$tag isn't signed with the catalog key: nothing changed"
+  fi
+  format=$(git --git-dir="$repo" show "$tag:catalog/FORMAT" 2>/dev/null || true)
+  [[ $format == "$FORMAT" ]] || die "$tag is catalog format ${format:-unknown}, and this Apps & Helpers runs format $FORMAT: update the app first"
+  rm -rf "$STATE/next" && mkdir -p "$STATE/next"
+  git --git-dir="$repo" archive "$tag" catalog x86 | tar -x --no-same-owner -C "$STATE/next"
+  # What changed, against the catalog in use now.
+  python3 -I - "$CATALOG" "$STATE/next/catalog" "$tag" "${old:-packaged}" >"$STATE/next/update.json" <<'EOF'
+import json, os, sys, time
+before, after, tag, old = sys.argv[1:]
+def items(root):
+    folder = os.path.join(root, "items")
+    return {name[:-3]: open(os.path.join(folder, name), "rb").read() for name in os.listdir(folder) if name.endswith(".sh")}
+b, a = items(before), items(after)
+read = lambda path: open(path, "rb").read() if os.path.exists(path) else b""
+print(json.dumps({"tag": tag, "date": time.strftime("%Y-%m-%d"), "from": old,
+                  "new": sorted(set(a) - set(b)), "changed": sorted(i for i in a if i in b and a[i] != b[i]),
+                  "removed": sorted(set(b) - set(a)),
+                  "shared": read(os.path.join(before, "lib.sh")) != read(os.path.join(after, "lib.sh"))}))
+EOF
+  rm -rf "$STATE/previous"
+  [[ -d $STATE/current ]] && mv "$STATE/current" "$STATE/previous"
+  mv "$STATE/next" "$STATE/current"
+  IN_USE=downloaded CATALOG=$STATE/current/catalog
+  echo "Now using $tag."
+  status | tail -n +2
 }
 
 # What will happen, phase by phase, without changing anything.
@@ -180,6 +301,14 @@ case ${1:-} in
     fi ;;
   plan) shift; [[ ${1:-} =~ ^(install|remove|run)$ ]] || die "plan install|remove|run ITEM..."; plan "$@" ;;
   install|remove|run) act "$@" ;;
-  --root) shift; root_part "$@" ;;
+  status) shift; status "$@" ;;
+  diff) item_diff "${2:?item}" ;;
+  update)
+    if [[ $TESTING == 1 ]]; then update_root; else
+      root=${ARCH_APPS_ROOT:-sudo}
+      printf '$ %s %s --root update\n' "$root" "$SELF"
+      "$root" "$SELF" --root update
+    fi ;;
+  --root) shift; if [[ ${1:-} == update ]]; then update_root; else root_part "$@"; fi ;;
   *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

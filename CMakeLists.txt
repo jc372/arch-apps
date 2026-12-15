@@ -16,6 +16,8 @@ install(DIRECTORY catalog/ DESTINATION ${CMAKE_INSTALL_DATADIR}/arch-apps/catalo
 install(DIRECTORY x86/ DESTINATION ${CMAKE_INSTALL_DATADIR}/arch-apps/x86 USE_SOURCE_PERMISSIONS)
 install(FILES data/io.github.jc372.arch-apps.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/io.github.jc372.arch-apps.policy DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
+# The public key catalog updates must be signed with (README, "Catalog updates").
+install(FILES data/catalog-signers DESTINATION ${CMAKE_INSTALL_DATADIR}/arch-apps)
 # Opens the app once at the first login (arch-apps-gui --welcome does nothing after that).
 install(FILES data/io.github.jc372.arch-apps-welcome.desktop DESTINATION /etc/xdg/autostart)
 install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/arch-apps)

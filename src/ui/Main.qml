@@ -58,6 +58,23 @@ ApplicationWindow {
                 enabled: !backend.loading
                 onClicked: backend.refresh()
             }
+            ToolButton {
+                text: "Update catalog"
+                enabled: !backend.running && backend.catalog.canUpdate === true
+                ToolTip.visible: hovered
+                ToolTip.text: backend.catalog.canUpdate ? "Download the newest signed catalog from jc372/arch-apps"
+                    : "This build has no catalog key to check an update with"
+                onClicked: {
+                    progressPage.updating = true
+                    progressPage.open()
+                    backend.start("update", [])
+                }
+            }
+            ToolButton {
+                text: "ⓘ"
+                Accessible.name: "About catalog updates"
+                onClicked: catalogInfo.open()
+            }
         }
     }
 
@@ -105,6 +122,29 @@ ApplicationWindow {
                         }
                     }
                     Button { text: "Got it"; onClicked: welcomeBanner.visible = false }
+                }
+            }
+            // What the last catalog update changed, until dismissed.
+            Frame {
+                id: catalogNews
+                readonly property var c: backend.catalog
+                readonly property var counts: [["new", c.new], ["changed", c.changed], ["removed", c.removed]]
+                    .filter(p => p[1] && p[1].length).map(p => p[1].length + " " + p[0])
+                visible: c.catalog === "downloaded" && !c.seen && (counts.length > 0 || c.shared === true)
+                Layout.fillWidth: true
+                Layout.margins: 10
+                Layout.bottomMargin: 0
+                background: Rectangle { radius: 8; color: Qt.alpha(palette.highlight, 0.12); border.color: palette.highlight }
+                RowLayout {
+                    anchors.fill: parent
+                    Label {
+                        text: "Catalog updated to " + catalogNews.c.tag + (catalogNews.counts.length ? ": " + catalogNews.counts.join(", ") : "")
+                            + "." + (catalogNews.c.shared ? " The shared steps (catalog/lib.sh) changed too." : "")
+                            + (catalogNews.counts.length ? " Marked below; \"What it runs\" shows each change." : "")
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                    }
+                    Button { text: "Dismiss"; onClicked: backend.dismissCatalogNews() }
                 }
             }
             // jc372's tools: what they are, and where their code is.
@@ -166,7 +206,12 @@ ApplicationWindow {
                         item: parent.modelData
                         choice: window.choices[parent.modelData.id] || ""
                         onToggle: action => window.toggle(item.id, action)
-                        onDetails: { detailsTitle.text = item.name; detailsText.text = backend.source(item.id); detailsPage.open() }
+                        onDetails: {
+                            detailsTitle.text = item.name
+                            detailsText.text = backend.source(item.id)
+                                + (item.mark === "changed" ? "\n\n# ── What the last catalog update changed ──\n\n" + backend.diff(item.id) : "")
+                            detailsPage.open()
+                        }
                     }
                 }
             }
@@ -228,13 +273,14 @@ ApplicationWindow {
         id: progressPage
         property var queue: []
         property bool failed: false
+        property bool updating: false   // a catalog update, not your choices
         function next() {
             if (queue.length === 0) return
             const action = queue[0]
             queue = queue.slice(1)
             backend.start(action, window.idsFor(action))
         }
-        title: backend.running ? "Working…" : (failed ? "Something failed: the log says what" : "Done")
+        title: backend.running ? (updating ? "Updating the catalog…" : "Working…") : (failed ? "Something failed: the log says what" : "Done")
         modal: true
         closePolicy: Popup.NoAutoClose
         anchors.centerIn: parent
@@ -266,7 +312,27 @@ ApplicationWindow {
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
             }
         }
-        onAccepted: { if (!failed) window.choices = ({}) }
+        onAccepted: { if (!failed && !updating) window.choices = ({}); updating = false }
+    }
+
+    // Catalog updates in short; the README has the rest.
+    Dialog {
+        id: catalogInfo
+        title: "Catalog updates"
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(560, window.width * 0.9)
+        Label {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            textFormat: Text.StyledText
+            text: "Update catalog downloads the newest catalog from jc372/arch-apps. It's used only if it's signed with the "
+                + "project's catalog key, and it's kept in a folder only root can change, which is why it asks for your password.<br><br>"
+                + "<a href=\"https://github.com/jc372/arch-apps#catalog-updates\">How catalog updates work</a>"
+            onLinkActivated: link => Qt.openUrlExternally(link)
+            HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
+        }
+        footer: DialogButtonBox { standardButtons: DialogButtonBox.Close }
     }
 
     // An item's catalog file, as it will run.

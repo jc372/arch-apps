@@ -54,6 +54,8 @@ Frame {
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
+            Chip { visible: card.item.mark === "new"; text: "New"; tint: "#3d7fd6" }
+            Chip { visible: card.item.mark === "changed"; text: "Changed"; tint: "#d68a1e" }
             Chip { visible: card.isInstalled; text: "Installed"; tint: "#2e9d5b" }
             Chip { visible: card.isManual; text: "Installed by hand"; tint: "#2e9d5b" }
         }
