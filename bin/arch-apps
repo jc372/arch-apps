@@ -144,15 +144,19 @@ changes() {
 status() {
   local file=$STATE/current/update.json
   [[ $IN_USE == downloaded && -f $file ]] || file=/dev/null
-  python3 -I - "$file" "$IN_USE" "$([[ -s $SIGNERS ]] && grep -qv '^#' "$SIGNERS" && echo 1 || echo 0)" "${1:-}" <<'EOF'
+  local refused=0
+  [[ $IN_USE == packaged && -d $STATE/current && $TESTING != 1 && $SOURCE_TREE == 0 ]] && refused=1
+  python3 -I - "$file" "$IN_USE" "$([[ -s $SIGNERS ]] && grep -qv '^#' "$SIGNERS" && echo 1 || echo 0)" "${1:-}" "$refused" "$STATE/current" <<'EOF'
 import json, sys
-path, in_use, key, form = sys.argv[1:]
+path, in_use, key, form, refused, current = sys.argv[1:]
 data = {} if path == "/dev/null" else json.load(open(path))
-data.update({"catalog": in_use, "canUpdate": key == "1"})
+data.update({"catalog": in_use, "canUpdate": key == "1", "refused": refused == "1"})
 if form == "--json":
     print(json.dumps(data))
 elif in_use == "packaged":
     print("Catalog: the one that came with Apps & Helpers" + ("" if key == "1" else " (this build has no key to check updates with)"))
+    if refused == "1":
+        print(f"  The downloaded one in {current} isn't used: not every file there is owned by root and changeable by root alone. Update the catalog to unpack it again.")
 else:
     print(f"Catalog: {data['tag']}, downloaded {data['date']}")
     for name in ("new", "changed", "removed"):
@@ -186,8 +190,10 @@ update_root() {
   tag=$(git --git-dir="$repo" tag -l 'catalog-*' --sort=-version:refname | head -1)
   [[ -n $tag ]] || die "$REMOTE has no catalog releases yet: nothing changed"
   [[ -f $STATE/current/update.json ]] && old=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag"])' "$STATE/current/update.json")
-  if [[ $old == "$tag" ]]; then echo "Already the newest catalog: $tag."; return 0; fi
-  if [[ -n $old && $(printf '%s\n%s\n' "$old" "$tag" | sort -V | tail -1) == "$old" ]]; then
+  # The newest, and in use. (One that isn't in use, such as one an older version unpacked group-writable, is unpacked
+  # again below.)
+  if [[ $old == "$tag" ]] && trusted "$STATE/current"; then echo "Already the newest catalog: $tag."; return 0; fi
+  if [[ -n $old && $old != "$tag" && $(printf '%s\n%s\n' "$old" "$tag" | sort -V | tail -1) == "$old" ]]; then
     echo "The catalog in use ($old) is newer than the newest one there ($tag): kept."; return 0
   fi
   echo "Check $tag's signature against the catalog key:"
@@ -199,7 +205,10 @@ update_root() {
   format=$(git --git-dir="$repo" show "$tag:catalog/FORMAT" 2>/dev/null || true)
   [[ $format == "$FORMAT" ]] || die "$tag is catalog format ${format:-unknown}, and this Apps & Helpers runs format $FORMAT: update the app first"
   rm -rf "$STATE/next" && mkdir -p "$STATE/next"
-  git --git-dir="$repo" archive "$tag" catalog x86 | tar -x --no-same-owner -C "$STATE/next"
+  # Root alone may change it (trusted): git archive writes files group-writable unless told otherwise.
+  git --git-dir="$repo" -c tar.umask=0022 archive "$tag" catalog x86 | tar -x --no-same-owner --no-same-permissions -C "$STATE/next"
+  chmod -R go-w "$STATE/next"
+  trusted "$STATE/next" || die "$tag unpacked into $STATE/next, but not as files only root can change: nothing changed"
   # What changed, against the catalog in use now.
   python3 -I - "$CATALOG" "$STATE/next/catalog" "$tag" "${old:-packaged}" >"$STATE/next/update.json" <<'EOF'
 import json, os, sys, time
