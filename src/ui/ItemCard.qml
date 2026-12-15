@@ -52,16 +52,16 @@ Frame {
                 font.bold: true
                 font.pointSize: Qt.application.font.pointSize * 1.1
                 elide: Text.ElideRight
-                Layout.fillWidth: true
+                // As wide as the name needs, so the x86 chip sits right after it.
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: implicitWidth
             }
             Chip {
                 visible: card.isScript
-                text: "x86"
+                text: "x86 · runs through FEX-Emu"
                 tint: "#1f9e8f"
-                HoverHandler { id: x86Hover }
-                ToolTip.visible: x86Hover.hovered
-                ToolTip.text: "An x86 app: it runs on ARM through FEX-Emu (in System)"
             }
+            Item { Layout.fillWidth: true }
             Chip { visible: card.item.mark === "new"; text: "New"; tint: "#3d7fd6" }
             Chip { visible: card.item.mark === "changed"; text: "Changed"; tint: "#d68a1e" }
             Chip { visible: card.isInstalled; text: "Installed"; tint: "#2e9d5b" }
