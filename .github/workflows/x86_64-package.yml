@@ -34,6 +34,7 @@ jobs:
           useradd -m builder
           chown -R builder "$GITHUB_WORKSPACE"
           su builder -c "git config --global --add safe.directory '$GITHUB_WORKSPACE' && cd '$GITHUB_WORKSPACE/packaging' && PKGEXT=.pkg.tar.zst makepkg -f"
+          rm -f packaging/arch-apps-debug-*.pkg.tar.zst   # debug symbols: not released
           mkdir -p dist && mv packaging/arch-apps-*-x86_64.pkg.tar.zst dist/
           ls dist
       - name: The package is the release's version
