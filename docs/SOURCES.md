@@ -125,7 +125,7 @@ Totals: ✅ 278, 🟡 10, 🟠 17, ❌ 23, ➖ 13
 
 | App | Offered by | On Arch Linux ARM |
 |---|---|---|
-| **Brave** | Omarchy `browser brave`, CachyOS installer | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it) |
+| **Brave** | Omarchy `browser brave`, CachyOS installer | ✅ [omarchy] (Omarchy's repo: Arch Linux ARM doesn't package it); Flathub ARM build: `com.brave.Browser` |
 | **Chromium** | Omarchy `browser chromium`, CachyOS installer | ✅ native: Arch Linux ARM (extra); Omarchy's repo also has it |
 | **Claude extension for Chromium** | Omarchy `chromium-claude` | ✅ a browser extension |
 | **falkon**: Cross-platform QtWebEngine browser | CachyOS installer | ✅ [extra] |
