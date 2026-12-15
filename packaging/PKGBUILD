@@ -1,7 +1,7 @@
 # Builds arch-apps from this checkout:  cd packaging && makepkg
 # (arch-minimal's build-image.sh runs this and puts the package on the USB stick.)
 pkgname=arch-apps
-pkgver=0.1.0.r15.g8ca3337
+pkgver=0.1.0.r16.g747eb05
 pkgrel=1
 pkgdesc="Apps & Helpers: install apps and helpers from readable catalog files, seeing every command first"
 arch=(aarch64 x86_64)
