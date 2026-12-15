@@ -22,7 +22,8 @@ jobs:
       TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - run: pacman -Syu --noconfirm --needed base-devel git cmake qt6-base qt6-declarative github-cli python
+      # The package's build and runtime dependencies (makepkg checks both), and gh to upload.
+      - run: pacman -Syu --noconfirm --needed base-devel git cmake qt6-base qt6-declarative bash curl openssh pacman polkit python github-cli
       - uses: actions/checkout@v5
         with:
           ref: ${{ env.TAG }}
