@@ -3,17 +3,17 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 // Pick what to install, remove or run; review every command; then watch it happen. The commands come from
-// arch-apps, so what the review shows is exactly what runs.
+// jigs, so what the review shows is exactly what runs.
 ApplicationWindow {
     id: window
     width: 1180
     height: 800
     visible: true
-    title: "Apps & Helpers"
+    title: "Jigs"
 
     property string category: "All"
     property var choices: ({})                 // id -> "install" | "remove" | "run"
-    readonly property var order: ["jc372's tools", "Gaming", "Emulators", "Games", "Streaming", "Browsers", "Communication",
+    readonly property var order: ["thinhammer tools", "Gaming", "Emulators", "Games", "Streaming", "Browsers", "Communication",
         "Media", "Office & notes", "Security & privacy", "Network & sync", "AI & agents", "Development",
         "System", "Fixes"]
 
@@ -45,7 +45,7 @@ ApplicationWindow {
         RowLayout {
             anchors.fill: parent
             anchors.margins: 6
-            Label { text: "Apps & Helpers"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.3 }
+            Label { text: "Jigs"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.3 }
             Label {
                 text: "the useful installers from CachyOS, Omarchy and Bazzite, each one readable before it runs"
                 opacity: 0.7
@@ -62,7 +62,7 @@ ApplicationWindow {
                 text: "Update catalog"
                 enabled: !backend.running && backend.catalog.canUpdate === true
                 ToolTip.visible: hovered
-                ToolTip.text: backend.catalog.canUpdate ? "Download the newest signed catalog from jc372/arch-apps"
+                ToolTip.text: backend.catalog.canUpdate ? "Download the newest signed catalog from thinhammer/jigs"
                     : "This build has no catalog key to check an update with"
                 onClicked: {
                     progressPage.updating = true
@@ -116,7 +116,7 @@ ApplicationWindow {
                         Label {
                             text: "The install gave you the system, the desktop and your laptop's Snapdragon support. Everything else "
                                 + "comes from here: pick what you want, and each one shows the exact commands before it runs. "
-                                + "This opens once; later, find Apps & Helpers in the menu."
+                                + "This opens once; later, find Jigs in the menu."
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
                         }
@@ -140,33 +140,33 @@ ApplicationWindow {
                     Label {
                         text: "Catalog updated to " + catalogNews.c.tag + (catalogNews.counts.length ? ": " + catalogNews.counts.join(", ") : "")
                             + "." + (catalogNews.c.shared ? " The shared steps (catalog/lib.sh) changed too." : "")
-                            + (catalogNews.counts.length ? " Marked below; \"What it runs\" shows each change." : "")
+                            + (catalogNews.counts.length ? " Marked below; \"Show the jig\" shows each change." : "")
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
                     Button { text: "Dismiss"; onClicked: backend.dismissCatalogNews() }
                 }
             }
-            // jc372's tools: what they are, and where their code is.
+            // thinhammer tools: what they are, and where their code is.
             Frame {
-                visible: window.category === "jc372's tools"
+                visible: window.category === "thinhammer tools"
                 Layout.fillWidth: true
                 Layout.margins: 10
                 Layout.bottomMargin: 0
                 background: Rectangle { radius: 8; color: Qt.alpha(palette.highlight, 0.08); border.color: palette.mid }
                 ColumnLayout {
                     anchors.fill: parent
-                    Label { text: "jc372's tools"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.15 }
+                    Label { text: "thinhammer tools"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.15 }
                     Label {
-                        text: "Tools by jc372, the author of this installer and Apps & Helpers, made while running Arch Linux on "
+                        text: "Tools by thinhammer, the author of this installer and Jigs, made while running Arch Linux on "
                             + "Snapdragon laptops (the ASUS Zenbook A16 and Vivobook S15). Free and open source, MIT license. "
                             + "Each installs from its GitHub release, checked against the release's SHA256SUMS.<br>"
-                            + "<a href=\"https://github.com/jc372/shrew\">Shrew</a>: a system monitor that also watches the kernel "
+                            + "<a href=\"https://github.com/thinhammer/shrew\">Shrew</a>: a system monitor that also watches the kernel "
                             + "log for the problems seen on the A16. "
-                            + "<a href=\"https://github.com/jc372/widgets\">Widgets</a>: Plasma panel widgets for AI agent usage, "
+                            + "<a href=\"https://github.com/thinhammer/fixtures\">Fixtures</a>: Plasma panel widgets for AI agent usage, "
                             + "battery and power, and Tailscale. "
-                            + "<a href=\"https://github.com/jc372/arch-minimal\">arch-minimal</a>: the installer this system came from. "
-                            + "<a href=\"https://github.com/jc372/arch-apps\">Apps &amp; Helpers</a>: this app."
+                            + "<a href=\"https://github.com/thinhammer/bootaarch\">bootaarch</a>: the installer this system came from. "
+                            + "<a href=\"https://github.com/thinhammer/jigs\">Jigs</a>: this app."
                         textFormat: Text.StyledText
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
@@ -326,9 +326,9 @@ ApplicationWindow {
             width: parent.width
             wrapMode: Text.WordWrap
             textFormat: Text.StyledText
-            text: "Update catalog downloads the newest catalog from jc372/arch-apps. It's used only if it's signed with the "
+            text: "Update catalog downloads the newest catalog from thinhammer/jigs. It's used only if it's signed with the "
                 + "project's catalog key, and it's kept in a folder only root can change, which is why it asks for your password.<br><br>"
-                + "<a href=\"https://github.com/jc372/arch-apps#catalog-updates\">How catalog updates work</a>"
+                + "<a href=\"https://github.com/thinhammer/jigs#catalog-updates\">How catalog updates work</a>"
             onLinkActivated: link => Qt.openUrlExternally(link)
             HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
         }
@@ -346,7 +346,7 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent
             Label {
-                text: "This is the whole item. The shared steps it uses (run, write, installing from a repo or Flathub) are in "
+                text: "This is the whole jig. The shared steps it uses (run, write, installing from a repo or Flathub) are in "
                     + "catalog/lib.sh, and \"Review the commands\" shows the exact result for this computer."
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true

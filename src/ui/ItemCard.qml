@@ -105,7 +105,7 @@ Frame {
         RowLayout {
             Layout.fillWidth: true
             Button {
-                text: "What it runs"
+                text: "Show the jig"
                 flat: true
                 onClicked: card.details()
             }

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Jigs welcome
+Comment=Opens Jigs once, at the first login, to add apps after a new install
+Exec=jigs-gui --welcome
+Icon=system-software-install
+NoDisplay=true
+X-KDE-autostart-phase=2

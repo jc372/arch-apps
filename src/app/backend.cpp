@@ -8,14 +8,14 @@
 #include <QJsonObject>
 #include <QStandardPaths>
 
-// bin/arch-apps from the source tree when run from a build folder, otherwise the installed one.
+// bin/jigs from the source tree when run from a build folder, otherwise the installed one.
 static QString findTool() {
     const QString app = QCoreApplication::applicationDirPath();
-    for (const QString &candidate : {app + "/../bin/arch-apps", app + "/../../bin/arch-apps", app + "/arch-apps"}) {
+    for (const QString &candidate : {app + "/../bin/jigs", app + "/../../bin/jigs", app + "/jigs"}) {
         if (QFileInfo(candidate).isExecutable() && QFileInfo(candidate).isFile())
             return QFileInfo(candidate).canonicalFilePath();
     }
-    return QStandardPaths::findExecutable("arch-apps");
+    return QStandardPaths::findExecutable("jigs");
 }
 
 Backend::Backend(QObject *parent) : QObject(parent), m_tool(findTool()) {}
@@ -57,7 +57,7 @@ void Backend::refresh() {
     });
     connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
         if (error != QProcess::FailedToStart) return;
-        qWarning("arch-apps: couldn't start %s: %s", qPrintable(m_tool), qPrintable(process->errorString()));
+        qWarning("jigs: couldn't start %s: %s", qPrintable(m_tool), qPrintable(process->errorString()));
         process->deleteLater();
         m_loading = false;
         emit loadingChanged();
@@ -86,7 +86,7 @@ void Backend::start(const QString &action, const QStringList &ids) {
     m_run = new QProcess(this);
     m_run->setProcessChannelMode(QProcess::MergedChannels);
     auto env = QProcessEnvironment::systemEnvironment();
-    env.insert("ARCH_APPS_ROOT", "pkexec");
+    env.insert("JIGS_ROOT", "pkexec");
     m_run->setProcessEnvironment(env);
     connect(m_run, &QProcess::readyRead, this, [this] {
         m_log += QString::fromUtf8(m_run->readAll());

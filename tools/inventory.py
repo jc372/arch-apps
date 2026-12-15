@@ -4,7 +4,7 @@
   tools/inventory.py PACMAN_CONF DBPATH [CACHYOS_PKGLIST]
 
 PACMAN_CONF and DBPATH name an aarch64 pacman setup with synced databases ([omarchy], [core], [extra], [alarm]),
-such as arch-minimal's build/pacman.conf and build/root/var/lib/pacman. CACHYOS_PKGLIST is pkglist.yaml from
+such as bootaarch's build/pacman.conf and build/root/var/lib/pacman. CACHYOS_PKGLIST is pkglist.yaml from
 CachyOS/packageinstaller; without it that section is left out.
 
 Each package is looked up, in order: the repos (pacman -Sp, for aarch64), the AUR (its own "arch" field says
@@ -19,7 +19,7 @@ PKGLIST = sys.argv[3] if len(sys.argv) > 3 else None
 def http_json(url, data=None):
     try:
         req = urllib.request.Request(url, data=json.dumps(data).encode() if data else None,
-                                     headers={"Content-Type": "application/json", "User-Agent": "arch-apps-inventory"})
+                                     headers={"Content-Type": "application/json", "User-Agent": "jigs-inventory"})
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.load(r)
     except Exception:
@@ -52,7 +52,7 @@ def srcinfo_arches(base):
     """The architectures a PKGBUILD declares, from the AUR's .SRCINFO (the RPC doesn't return them)."""
     try:
         url = "https://aur.archlinux.org/cgit/aur.git/plain/.SRCINFO?h=" + urllib.parse.quote(base)
-        req = urllib.request.Request(url, headers={"User-Agent": "arch-apps-inventory"})
+        req = urllib.request.Request(url, headers={"User-Agent": "jigs-inventory"})
         with urllib.request.urlopen(req, timeout=20) as r:
             text = r.read().decode(errors="replace")
     except Exception:
@@ -240,8 +240,8 @@ OMARCHY = [  # basecamp/omarchy bin/omarchy-install-*
  (BROWSER, "browser ladybird", "Ladybird", ["ladybird-bin"], None, None),
  (BROWSER, "chromium-claude", "Claude extension for Chromium", [], None, "✅ a browser extension"),
  (BROWSER, "chromium-ytdlp", "yt-dlp for Chromium (download videos)", ["yt-dlp"], None, None),
- (SNAP, "camera", "Chromium uses the Snapdragon cameras", [], None, "✅ in arch-minimal's install (Chromium settings)"),
- (SNAP, "video-decode", "Chromium decodes video on the Snapdragon video chip", [], None, "✅ in arch-minimal's install (Chromium settings)"),
+ (SNAP, "camera", "Chromium uses the Snapdragon cameras", [], None, "✅ in bootaarch's install (Chromium settings)"),
+ (SNAP, "video-decode", "Chromium decodes video on the Snapdragon video chip", [], None, "✅ in bootaarch's install (Chromium settings)"),
  (OFFICE, "cli-basecamp", "Basecamp CLI", ["basecamp-cli"], None, None),
  (OFFICE, "cli-hey", "HEY CLI", ["hey-cli"], None, None),
  (DEV, "dev-env", "Languages through mise: Ruby, Node, Bun, Deno, Go, PHP, Python, Elixir, Rust, Java, Zig...", ["mise"], None, None),
@@ -282,7 +282,7 @@ CACHY_HELLO = [  # CachyOS/CachyOS-Welcome
  (SYS, "tweak: systemd-oomd", "Stop the biggest program before memory runs out", [], None, "✅ part of systemd"),
  (NET, "tweak: bpftune", "Automatic network tuning", ["bpftune-git"], None, None),
  (SYS, "tweak: ananicy-cpp", "Automatic process priorities", ["ananicy-cpp"], None, None),
- (SYS, "tweak: cachy-update", "Update notifier in the tray", [], None, "➖ CachyOS's own (Apps & Helpers could offer one)"),
+ (SYS, "tweak: cachy-update", "Update notifier in the tray", [], None, "➖ CachyOS's own (Jigs could offer one)"),
  (FIX, "fix: remove db lock", "Remove pacman's lock", [], None, "✅ commands only"),
  (FIX, "fix: reinstall all packages", "Reinstall every package", [], None, "✅ commands only"),
  (FIX, "fix: reset keyrings", "Rebuild pacman's keyring", [], None, "✅ commands only"),
@@ -295,7 +295,7 @@ CACHY_HELLO = [  # CachyOS/CachyOS-Welcome
  (VIRT, "install: Winboat", "Windows apps through a Windows VM", ["winboat-bin"], None, "❌ runs x86 Windows in a VM: needs an x86 CPU (Windows on ARM in a VM is a separate project)"),
  (G_TOOL, "install: VRAM management", "Foreground-first VRAM", [], None, "➖ desktop GPUs"),
  (G_TOOL, "install: Easy Anti-Cheat setup", "Secure Boot + anti-cheat kernel", [], None, "➖ x86 gaming kernel"),
- (SYS, "kernel manager", "Switch kernels", [], None, "➖ arch-minimal uses linux-omarchy, the kernel with Snapdragon support"),
+ (SYS, "kernel manager", "Switch kernels", [], None, "➖ bootaarch uses linux-omarchy, the kernel with Snapdragon support"),
 ]
 
 BAZZITE = [  # ublue-os/bazzite ujust recipes

@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Apps & Helpers welcome
-Comment=Opens Apps & Helpers once, at the first login, to add apps after a new install
-Exec=arch-apps-gui --welcome
-Icon=system-software-install
-NoDisplay=true
-X-KDE-autostart-phase=2

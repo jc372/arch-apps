@@ -7,9 +7,9 @@
 #
 # Where things go (nothing outside your home folder):
 #   ~/.local/share/arch-apps/x86/<app>/                      the vendor's files, as downloaded and unpacked
-#   ~/.local/share/arch-apps/x86/<app>/arch-apps-x86.txt     where they came from, when, and their SHA-256
+#   ~/.local/share/arch-apps/x86/<app>/jigs-x86.txt     where they came from, when, and their SHA-256
 #   ~/.local/share/arch-apps/x86/bin/<app>                   the launcher: starts the app through FEX
-#   ~/.local/share/applications/arch-apps-x86-<app>.desktop  its entry in the app menu
+#   ~/.local/share/applications/jigs-x86-<app>.desktop  its entry in the app menu
 #   ~/.local/share/arch-apps/x86/rootfs/Ubuntu_24_04.ero     x86 system files for apps with a window (below)
 #
 # Apps with a window need x86 graphics libraries (Mesa). Omarchy's FEX image leaves them out (its
@@ -19,7 +19,7 @@
 # Omarchy's image, and your FEX settings are put back as they were. It goes when the last x86 app is removed.
 #
 # FEX-Emu comes from Omarchy's package repo (fex-emu, with its x86 system files in fex-emu-rootfs-arch): install it
-# with Apps & Helpers (System → FEX-Emu) or `sudo pacman -S fex-emu`. These scripts never ask for root.
+# with Jigs (System → FEX-Emu) or `sudo pacman -S fex-emu`. These scripts never ask for root.
 #
 # Whether an app works through FEX is a judgment from how it's built, not a promise: Electron, Qt and .NET apps
 # usually do. If one doesn't start, its launcher prints FEX's error; `bash x86/<app>.sh remove` cleans up.
@@ -42,7 +42,7 @@ run() { printf '  $ %s\n' "$*"; (( PLAN )) || "$@"; }
 need_fex() {
   command -v FEX >/dev/null && return 0
   (( PLAN )) && { say "  (FEX-Emu isn't installed yet: the install would stop here until it is.)"; return 0; }
-  die "FEX-Emu isn't installed. Install it with Apps & Helpers (System → FEX-Emu), or: sudo pacman -S fex-emu"
+  die "FEX-Emu isn't installed. Install it with Jigs (System → FEX-Emu), or: sudo pacman -S fex-emu"
 }
 
 # FEX needs 4 KiB memory pages. Snapdragon kernels use them; on a 16 KiB kernel (Apple chips), userpages gives the
@@ -88,7 +88,7 @@ fetch() {
   else
     say "  SHA-256 (the vendor publishes none to check against): $got"
   fi
-  printf '%s  %s\n' "$got" "$url" >>"$WORK/arch-apps-x86.txt"
+  printf '%s  %s\n' "$got" "$url" >>"$WORK/jigs-x86.txt"
   FETCHED=$file
 }
 
@@ -131,19 +131,19 @@ launcher() {
   (( GRAPHICAL )) && env="export FEX_ROOTFS=\"$ROOTFS\"   # x86 system files with graphics libraries"
   [[ $icon == /* || $icon != */* ]] || icon=$DIR/$icon
   say "  The launcher, $bin:"
-  printf '    %s\n' "#!/bin/bash" "# $name through FEX-Emu; written by arch-apps x86/$ID.sh" ${env:+"$env"} "$start \"\$@\""
-  say "  The menu entry, $APPS_DIR/arch-apps-x86-$ID.desktop: $name (x86)"
+  printf '    %s\n' "#!/bin/bash" "# $name through FEX-Emu; written by jigs x86/$ID.sh" ${env:+"$env"} "$start \"\$@\""
+  say "  The menu entry, $APPS_DIR/jigs-x86-$ID.desktop: $name (x86)"
   (( PLAN )) && return 0
   mkdir -p "$X86_HOME/bin" "$APPS_DIR"
-  printf '%s\n' "#!/bin/bash" "# $name through FEX-Emu; written by arch-apps x86/$ID.sh" ${env:+"$env"} "$start \"\$@\"" >"$bin"
+  printf '%s\n' "#!/bin/bash" "# $name through FEX-Emu; written by jigs x86/$ID.sh" ${env:+"$env"} "$start \"\$@\"" >"$bin"
   chmod +x "$bin"
   printf '%s\n' "[Desktop Entry]" "Type=Application" "Name=$name (x86)" "Comment=$name, run through FEX-Emu" \
-    "Exec=$bin %U" "Icon=$icon" "Categories=${CATEGORIES:-Utility;}" >"$APPS_DIR/arch-apps-x86-$ID.desktop"
+    "Exec=$bin %U" "Icon=$icon" "Categories=${CATEGORIES:-Utility;}" >"$APPS_DIR/jigs-x86-$ID.desktop"
 }
 
 remove() {
   say "Removing $NAME (x86):"
-  run rm -rf "$DIR" "$X86_HOME/bin/$ID" "$APPS_DIR/arch-apps-x86-$ID.desktop"
+  run rm -rf "$DIR" "$X86_HOME/bin/$ID" "$APPS_DIR/jigs-x86-$ID.desktop"
   # The shared x86 system image goes with the last app that uses it.
   if [[ -f $ROOTFS ]] && ! grep -qs FEX_ROOTFS "$X86_HOME"/bin/* 2>/dev/null; then
     say "No other x86 app uses the x86 system image any more:"
@@ -166,7 +166,7 @@ main() {
   need_rootfs
   install_app
   (( PLAN )) && { write_launcher; return 0; }
-  { echo "$NAME, installed $(date -Is) by arch-apps x86/$ID.sh. Downloads:"; cat "$WORK/arch-apps-x86.txt" 2>/dev/null; } >"$WORK/app/arch-apps-x86.txt"
+  { echo "$NAME, installed $(date -Is) by jigs x86/$ID.sh. Downloads:"; cat "$WORK/jigs-x86.txt" 2>/dev/null; } >"$WORK/app/jigs-x86.txt"
   run rm -rf "$DIR"
   run mkdir -p "$X86_HOME"
   run mv "$WORK/app" "$DIR"

@@ -34,16 +34,16 @@ jobs:
           useradd -m builder
           chown -R builder "$GITHUB_WORKSPACE"
           su builder -c "git config --global --add safe.directory '$GITHUB_WORKSPACE' && cd '$GITHUB_WORKSPACE/packaging' && PKGEXT=.pkg.tar.zst makepkg -f"
-          rm -f packaging/arch-apps-debug-*.pkg.tar.zst   # debug symbols: not released
-          mkdir -p dist && mv packaging/arch-apps-*-x86_64.pkg.tar.zst dist/
+          rm -f packaging/jigs-debug-*.pkg.tar.zst   # debug symbols: not released
+          mkdir -p dist && mv packaging/jigs-*-x86_64.pkg.tar.zst dist/
           ls dist
       - name: The package is the release's version
-        run: ls dist/arch-apps-${TAG#v}.g*-x86_64.pkg.tar.zst
+        run: ls dist/jigs-${TAG#v}.g*-x86_64.pkg.tar.zst
       - name: The installed package runs, with x86 apps from Flathub
         run: |
           pacman -U --noconfirm dist/*.pkg.tar.zst
-          arch-apps status
-          arch-apps list --json > list.json
+          jigs status
+          jigs list --json > list.json
           python3 -I -c '
           import json
           items = {i["id"]: i for i in json.load(open("list.json"))}
@@ -57,7 +57,7 @@ jobs:
           cd dist
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p SHA256SUMS
           grep -v -- '-x86_64\.pkg\.tar\.zst$' SHA256SUMS > sums || true
-          sha256sum arch-apps-*-x86_64.pkg.tar.zst >> sums
+          sha256sum jigs-*-x86_64.pkg.tar.zst >> sums
           mv sums SHA256SUMS
           cat SHA256SUMS
-          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber arch-apps-*-x86_64.pkg.tar.zst SHA256SUMS
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber jigs-*-x86_64.pkg.tar.zst SHA256SUMS

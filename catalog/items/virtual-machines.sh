@@ -2,7 +2,7 @@
 NAME="Virtual machines"
 SUMMARY="Virtual Machine Manager: run other operating systems in a window, at full speed with KVM. On ARM laptops that means ARM systems, such as Windows 11 on ARM and ARM Linux; x86 systems can't run there."
 CATEGORY="System"
-FROM="arch-apps, following the Arch Wiki (libvirt, virt-manager)"
+FROM="jigs, following the Arch Wiki (libvirt, virt-manager)"
 PACKAGES=(virt-manager qemu-desktop libvirt dnsmasq swtpm)
 # UEFI firmware the guests boot with, and the firewall tool libvirt's network uses. On ARM the firmware comes from
 # [omarchy]: Arch Linux ARM doesn't package it.

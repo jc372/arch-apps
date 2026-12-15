@@ -10,11 +10,15 @@
 #include <QTimer>
 #include <cstdio>
 
+static QString jigsEnv(const char *name, const char *oldName) {
+    return qEnvironmentVariableIsSet(name) ? qEnvironmentVariable(name) : qEnvironmentVariable(oldName);
+}
+
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
-    app.setApplicationName("arch-apps");
-    app.setApplicationDisplayName("Apps & Helpers");
-    app.setDesktopFileName("io.github.jc372.arch-apps");
+    app.setApplicationName("jigs");
+    app.setApplicationDisplayName("Jigs");
+    app.setDesktopFileName("com.thinhammer.jigs");
     // --welcome: started at login by /etc/xdg/autostart. Opens once, the first time; after that it does nothing.
     const bool welcome = app.arguments().contains("--welcome");
     if (welcome) {
@@ -23,7 +27,7 @@ int main(int argc, char *argv[]) {
         if (QFileInfo::exists(marker)) return 0;
         QDir().mkpath(QFileInfo(marker).path());
         QFile file(marker);
-        if (file.open(QIODevice::WriteOnly)) file.write("Apps & Helpers opened at the first login; delete this to see it again.\n");
+        if (file.open(QIODevice::WriteOnly)) file.write("Jigs opened at the first login; delete this to see it again.\n");
     }
     Backend backend;
     QQmlApplicationEngine engine;
@@ -31,15 +35,15 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("welcome", welcome);
     engine.loadFromModule("ArchApps", "Main");
     if (engine.rootObjects().isEmpty()) return 1;
-    // For development: ARCH_APPS_SCREENSHOT=file.png saves the window once the catalog has loaded, then quits.
-    // ARCH_APPS_SCREENSHOT_CATEGORY picks the category shown first.
-    const QString shot = qEnvironmentVariable("ARCH_APPS_SCREENSHOT");
+    // For development: JIGS_SCREENSHOT=file.png saves the window once the catalog has loaded, then quits.
+    // JIGS_SCREENSHOT_CATEGORY picks the category shown first.
+    const QString shot = jigsEnv("JIGS_SCREENSHOT", "ARCH_APPS_SCREENSHOT");
     if (!shot.isEmpty()) {
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
-        if (qEnvironmentVariableIsSet("ARCH_APPS_SCREENSHOT_CATEGORY"))
-            window->setProperty("category", qEnvironmentVariable("ARCH_APPS_SCREENSHOT_CATEGORY"));
-        // ARCH_APPS_SCREENSHOT_REVIEW=install:a,b opens the review of those changes first.
-        const QString review = qEnvironmentVariable("ARCH_APPS_SCREENSHOT_REVIEW");
+        if (qEnvironmentVariableIsSet("JIGS_SCREENSHOT_CATEGORY") || qEnvironmentVariableIsSet("ARCH_APPS_SCREENSHOT_CATEGORY"))
+            window->setProperty("category", jigsEnv("JIGS_SCREENSHOT_CATEGORY", "ARCH_APPS_SCREENSHOT_CATEGORY"));
+        // JIGS_SCREENSHOT_REVIEW=install:a,b opens the review of those changes first.
+        const QString review = jigsEnv("JIGS_SCREENSHOT_REVIEW", "ARCH_APPS_SCREENSHOT_REVIEW");
         QObject::connect(&backend, &Backend::itemsChanged, window, [window, shot, review] {
             if (!review.isEmpty()) {
                 QVariantMap choices;

@@ -1,9 +1,9 @@
-# The shared part of every catalog item. Sourced by bin/arch-apps; read it with the item you're looking at.
+# The shared part of every catalog item. Sourced by bin/jigs; read it with the item you're looking at.
 #
 # An item is a short bash file in catalog/items/ that sets a few variables and, if it needs to, defines steps:
 #
 #   NAME, SUMMARY, CATEGORY   what the app shows
-#   FROM                      which project's installer this follows (Bazzite, CachyOS, Omarchy) or "arch-apps"
+#   FROM                      which project's installer this follows (Bazzite, CachyOS, Omarchy) or "jigs"
 #   PACKAGES=(...)            packages from this system's repos: Arch Linux ARM / Arch Linux, [omarchy], [cachyos]
 #   DEPENDS=(...)             supporting packages it installs but never removes (other things may use them)
 #   FLATPAK=app.id            used from Flathub when the repos don't have PACKAGES for this machine
@@ -96,7 +96,7 @@ where_of() {
       if [[ $source == script ]]; then
         if [[ -n ${ORIGIN:-} ]]; then echo "Downloaded from $ORIGIN."
         elif [[ ${KIND:-} == action ]]; then echo "Commands only: nothing is downloaded."
-        else echo "Nothing is downloaded for this part: it writes settings and files that come with Apps & Helpers."; fi
+        else echo "Nothing is downloaded for this part: it writes settings and files that come with Jigs."; fi
       fi ;;
     "x86 script") echo "An x86 app, run through FEX-Emu. A script installs it in your home folder (no root) from the vendor's download: open it to read it, then run it in a terminal. $ORIGIN" ;;
     flatpak) echo "From Flathub (flathub.org), as a sandboxed Flatpak: $(distro_name) doesn't package it for $(uname -m)." ;;
@@ -134,7 +134,7 @@ installed() {
 }
 
 # An app installed some other way (an AppImage, a build unpacked into ~/.local/opt): a launcher entry of its own in
-# your applications folder or /usr/local's, with the item's name. Prints the entry. Such a copy is yours: arch-apps
+# your applications folder or /usr/local's, with the item's name. Prints the entry. Such a copy is yours: jigs
 # never installs a second one next to it, and never removes it.
 by_hand() {
   [[ ${KIND:-} == action || ${KIND:-} == script ]] && return 1
@@ -199,7 +199,7 @@ flatpak_ready() {
   fi
 }
 
-# A package from one of jc372's GitHub releases, checked against the release's SHA256SUMS.
+# A package from a thinhammer GitHub release, checked against the release's SHA256SUMS.
 # release_package REPO FILE-PATTERN   (the pattern may use {arch}: aarch64 or x86_64)
 release_package() {
   local repo=$1 pattern=${2//\{arch\}/$(uname -m)} base dir file

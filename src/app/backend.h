@@ -1,4 +1,4 @@
-// The app's only link to the system: it runs bin/arch-apps and shows what it prints. Nothing is installed here.
+// The app's only link to the system: it runs bin/jigs and shows what it prints. Nothing is installed here.
 #pragma once
 #include <QObject>
 #include <QProcess>
@@ -12,7 +12,7 @@ class Backend : public QObject {
     Q_PROPERTY(QString log READ log NOTIFY logChanged)
     Q_PROPERTY(int exitCode READ exitCode NOTIFY runningChanged)
     Q_PROPERTY(QString tool READ tool CONSTANT)
-    // arch-apps status --json: which catalog is in use and what its last update changed, plus "seen" once dismissed.
+    // jigs status --json: which catalog is in use and what its last update changed, plus "seen" once dismissed.
     Q_PROPERTY(QVariantMap catalog READ catalog NOTIFY catalogChanged)
 public:
     explicit Backend(QObject *parent = nullptr);
@@ -25,7 +25,7 @@ public:
     QVariantMap catalog() const { return m_catalog; }
 
     Q_INVOKABLE void refresh();
-    // What ACTION would run for these items, as arch-apps plan prints it. Blocking, but quick: it changes nothing.
+    // What ACTION would run for these items, as jigs plan prints it. Blocking, but quick: it changes nothing.
     Q_INVOKABLE QString plan(const QString &action, const QStringList &ids);
     // The item's catalog file, exactly as it will run.
     Q_INVOKABLE QString source(const QString &id);

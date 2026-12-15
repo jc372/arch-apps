@@ -424,8 +424,8 @@ Totals: ✅ 278, 🟡 10, 🟠 17, ❌ 23, ➖ 13
 | **scx-manager** | CachyOS installer | ❌ Arch Linux ARM doesn't build it. Open source, so it may build on ARM from the Arch package (not done here). |
 | **cachyos-kernel-manager** | CachyOS installer | ➖ CachyOS's own |
 | **rebase, rollback, GRUB** | Bazzite `image management` | ➖ Fedora Atomic |
-| **Switch kernels** | CachyOS Hello `kernel manager` | ➖ arch-minimal uses linux-omarchy, the kernel with Snapdragon support |
-| **Update notifier in the tray** | CachyOS Hello `tweak: cachy-update` | ➖ CachyOS's own (Apps & Helpers could offer one) |
+| **Switch kernels** | CachyOS Hello `kernel manager` | ➖ bootaarch uses linux-omarchy, the kernel with Snapdragon support |
+| **Update notifier in the tray** | CachyOS Hello `tweak: cachy-update` | ➖ CachyOS's own (Jigs could offer one) |
 
 ## Virtualization and x86 apps
 
@@ -444,8 +444,8 @@ Totals: ✅ 278, 🟡 10, 🟠 17, ❌ 23, ➖ 13
 
 | App | Offered by | On Arch Linux ARM |
 |---|---|---|
-| **Chromium decodes video on the Snapdragon video chip** | Omarchy `video-decode` | ✅ in arch-minimal's install (Chromium settings) |
-| **Chromium uses the Snapdragon cameras** | Omarchy `camera` | ✅ in arch-minimal's install (Chromium settings) |
+| **Chromium decodes video on the Snapdragon video chip** | Omarchy `video-decode` | ✅ in bootaarch's install (Chromium settings) |
+| **Chromium uses the Snapdragon cameras** | Omarchy `camera` | ✅ in bootaarch's install (Chromium settings) |
 
 ## Fixes and maintenance
 

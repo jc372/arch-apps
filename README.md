@@ -1,10 +1,16 @@
-# arch-apps: Apps & Helpers
+# Jigs
+
+Formerly Apps & Helpers (arch-apps); old links redirect here.
+
+Each catalog item is a jig: a short, readable guide that follows another project's installer.
+
+The compatibility command `arch-apps` will be removed in a later release.
 
 The useful installers from CachyOS, Omarchy and Bazzite, for Arch Linux and Arch Linux ARM on laptops, in one app.
 Each one is readable before it runs: the app shows the exact commands for this computer first, and does nothing
 until you agree.
 
-It's the second half of [arch-minimal](https://github.com/jc372/arch-minimal). That one installs the system and a
+It's the second half of [bootaarch](https://github.com/thinhammer/bootaarch). That one installs the system and a
 lean Plasma desktop; this one adds everything else. It also works on any Arch-based system with KDE Plasma, Omarchy
 or CachyOS, on aarch64 and x86_64.
 
@@ -16,13 +22,13 @@ Three layers, each one readable on its own:
 |---|---|
 | `catalog/items/*.sh` | One short bash file per item: name, summary, which project's installer it follows, its packages or Flathub app, and any extra steps. |
 | `catalog/lib.sh` | The steps every item shares: installing from the repos or Flathub, printing each command before it runs, planning without running. |
-| `bin/arch-apps` | A command-line tool that does it: `list`, `show`, `plan`, `install`, `remove`, `run`. |
-| `arch-apps-gui` | A Qt 6 / QML window over `bin/arch-apps`. It installs nothing itself: it runs the tool and shows what it prints. |
+| `bin/jigs` | A command-line tool that does it: `list`, `show`, `plan`, `install`, `remove`, `run`. |
+| `jigs-gui` | A Qt 6 / QML window over `bin/jigs`. It installs nothing itself: it runs the tool and shows what it prints. |
 
-    arch-apps list                          # every item, where it comes from here, installed or not
-    arch-apps show sunshine                 # the item's file
-    arch-apps plan install sunshine steam   # every command it would run, as root and as you
-    arch-apps install sunshine steam        # do it (asks for your password once)
+    jigs list                          # every item, where it comes from here, installed or not
+    jigs show sunshine                 # the item's file
+    jigs plan install sunshine steam   # every command it would run, as root and as you
+    jigs install sunshine steam        # do it (asks for your password once)
 
 ## Where each item's software comes from
 
@@ -43,10 +49,10 @@ steps are in the item's file, and "What it runs" shows the whole file.
 
 | Category | Items | Following |
 |---|---|---|
-| jc372's tools | Shrew (system monitor that watches the kernel log for the problems seen on the Zenbook A16), Widgets for Plasma (Agents, Power, Tailscale) | jc372's own projects: [shrew](https://github.com/jc372/shrew), [widgets](https://github.com/jc372/widgets) |
+| thinhammer tools | Shrew (system monitor that watches the kernel log for the problems seen on the Zenbook A16), Fixtures for Plasma (Agents, Power, Tailscale) | thinhammer projects: [shrew](https://github.com/thinhammer/shrew), [fixtures](https://github.com/thinhammer/fixtures) |
 | Streaming | Sunshine, virtual monitor for Sunshine, Moonlight, Tailscale | Bazzite's `ujust setup-sunshine` (the virtual monitor is its Plasma scripts), Omarchy |
 | Gaming | Steam, Heroic, RetroArch, gaming tools (MangoHud, Gamescope, GameMode), Xbox controllers | Omarchy's gaming installers, CachyOS, Bazzite |
-| AI & agents | Claude Code; on the Zenbook A16, Hexagon NPU | Omarchy's `omarchy-install-ai-cli`; Omarchy's `fastrpc` and A16 firmware with arch-minimal's driver fix |
+| AI & agents | Claude Code; on the Zenbook A16, Hexagon NPU | Omarchy's `omarchy-install-ai-cli`; Omarchy's `fastrpc` and A16 firmware with bootaarch's driver fix |
 | Apps | Flatpak + Flathub, Firefox, LibreOffice, VLC, OBS, Obsidian, Signal, KeePassXC, LocalSend, KDE Connect | CachyOS's package installer, Omarchy |
 | Development | VS Code, Zed, mise, Docker | Omarchy's editor and dev-env installers |
 | System | Snapshots before updates (snapper + limine-snapper-sync + Btrfs Assistant), freeze protection (systemd-oomd), browser profiles in RAM, AUR helper, virtual machines (virt-manager + libvirt + QEMU; ARM guests on ARM laptops) | Omarchy, CachyOS Hello's tweaks, Arch Wiki |
@@ -65,7 +71,7 @@ such as llama.cpp's Hexagon backend:
 - `asus-zenbook-a16-firmware`: from 1.312.4500.0-6 it has the NPU's DSP shells. Until [omarchy] publishes that
   version, programs can't start on the NPU (error `0x8000054f`).
 - `fastrpc-reclaim-dkms`, built on your computer from
-  [arch-minimal's `packages/fastrpc-reclaim-dkms`](https://github.com/jc372/arch-minimal/tree/main/packages/fastrpc-reclaim-dkms)
+  [bootaarch's `packages/fastrpc-reclaim-dkms`](https://github.com/thinhammer/bootaarch/tree/main/packages/fastrpc-reclaim-dkms)
   at a pinned commit: a fix to the kernel's FastRPC driver, so a program interrupted while the NPU works for it
   (Ctrl-C, a timeout) no longer leaks its NPU memory until the next reboot. It builds only for kernel 7.3.6; on
   another kernel the stock driver is used until the package is updated.
@@ -75,7 +81,7 @@ Restart after installing it. Shrew's GPU & NPU page shows whether your apps can 
 ## Root
 
 The steps that need root run in one call: `sudo` in a terminal, or `pkexec` from the app, which asks for your
-password once (polkit `auth_admin_keep`, `data/io.github.jc372.arch-apps.policy`). As root, the tool only runs
+password once (polkit `auth_admin_keep`, `data/com.thinhammer.jigs.policy`). As root, the tool only runs
 items from the catalog installed next to it, or from a downloaded catalog that passed the checks below.
 
 ## Releases
@@ -89,7 +95,7 @@ installed apps' items without a new package.
 ## Catalog updates
 
 The catalog (`catalog/`: the items and `lib.sh`) can be updated without a new version of the app: **Update catalog**
-in the app, or `arch-apps update` in a terminal. Nothing is downloaded until you ask.
+in the app, or `jigs update` in a terminal. Nothing is downloaded until you ask.
 
 **What it does.** It fetches the catalog releases from this repository: git tags named `catalog-YYYY.MM.DD`, and
 nothing else. It takes the newest, checks it, and unpacks its `catalog/` and `x86/` into `/var/lib/arch-apps/current`.
@@ -102,35 +108,35 @@ checks that every file in it is owned by root, writable by no one else, and not 
 that came with the app.
 
 **Why it's trusted.** Each catalog release is a tag signed with the project's catalog key, an SSH key used only for
-this. Its public half ships with the app (`data/catalog-signers`, installed as `/usr/share/arch-apps/catalog-signers`).
+this. Its public half ships with the app (`data/catalog-signers`, installed as `/usr/share/jigs/catalog-signers`).
 A tag that isn't signed, or is signed with any other key, is refused, and so is anything changed after signing, because
 the signature covers the commit and with it every file. The download also has to be in the catalog format this app
 runs (`catalog/FORMAT`), and it's never older than the catalog in use. If any check fails, nothing changes.
 
 **What changed.** After an update the app lists what's new, changed or removed. New and changed items are marked, and
-"What it runs" shows the change. `arch-apps status` and `arch-apps diff ITEM` show the same in a terminal.
+"What it runs" shows the change. `jigs status` and `jigs diff ITEM` show the same in a terminal.
 
 **Going back.** `sudo rm -rf /var/lib/arch-apps` returns to the catalog that came with the app.
 
 **Making a release** (maintainers): commit the catalog changes, then sign and push a tag from that commit:
 
-    git -c gpg.format=ssh -c user.signingkey=~/.ssh/arch-apps-catalog tag -s catalog-2026.12.15 -m "Catalog 2026.12.15"
+    git -c gpg.format=ssh -c user.signingkey=~/.ssh/jigs-catalog tag -s catalog-2026.12.15 -m "Catalog 2026.12.15"
     git push origin catalog-2026.12.15
 
 A change that older apps can't run (a new step in `lib.sh` that items use, say) raises the number in `catalog/FORMAT`
-and the `FORMAT` in `bin/arch-apps` together; apps that run the old format keep their catalog until they're updated.
+and the `FORMAT` in `bin/jigs` together; apps that run the old format keep their catalog until they're updated.
 
 ## Build and run
 
     cmake -S . -B build && cmake --build build
-    build/arch-apps-gui                     # uses bin/arch-apps and catalog/ from this checkout
+    build/jigs-gui                     # uses bin/jigs and catalog/ from this checkout
 
-For development, `ARCH_APPS_SCREENSHOT=shot.png QT_QPA_PLATFORM=offscreen build/arch-apps-gui` saves the window
-once the catalog has loaded, then quits (`ARCH_APPS_SCREENSHOT_CATEGORY=Streaming` picks the page).
+For development, `JIGS_SCREENSHOT=shot.png QT_QPA_PLATFORM=offscreen build/jigs-gui` saves the window
+once the catalog has loaded, then quits (`JIGS_SCREENSHOT_CATEGORY=Streaming` picks the page).
 
 ## Tests
 
-`test/vm-apps.py` installs, runs and removes items inside a VM installed by arch-minimal's VM test, never on the
+`test/vm-apps.py` installs, runs and removes items inside a VM installed by bootaarch's VM test, never on the
 computer running it.
 
 ## Credits
@@ -142,9 +148,9 @@ computer running it.
 
 ## Packaging and the first login
 
-`packaging/PKGBUILD` builds the package from this checkout (`cd packaging && makepkg`). arch-minimal's image build
+`packaging/PKGBUILD` builds the package from this checkout (`cd packaging && makepkg`). bootaarch's image build
 does that and puts the package on its USB stick; the installer adds it to the new system. The package installs
-`/etc/xdg/autostart/io.github.jc372.arch-apps-welcome.desktop`, which runs `arch-apps-gui --welcome` at login: the
+`/etc/xdg/autostart/com.thinhammer.jigs-welcome.desktop`, which runs `jigs-gui --welcome` at login: the
 first time, it opens with a welcome banner and writes `~/.config/arch-apps/welcome-shown`; after that it exits
 straight away. Delete that file to see the welcome again.
 
@@ -158,10 +164,10 @@ types, are the ones that run natively.
 
 ## Where each item comes from
 
-Every card, the review and `arch-apps plan` say in words where an item's files come from, as this system's pacman
+Every card, the review and `jigs plan` say in words where an item's files come from, as this system's pacman
 would fetch them: Arch Linux ARM's own repos, Omarchy's package repo (an orange chip; named with the packages it
 supplies and why: Arch Linux ARM doesn't package them, or this system lists `[omarchy]` first), Flathub, or a
-project's GitHub releases. arch-minimal lists Arch Linux ARM's repos first, so Omarchy's repo only fills gaps.
+project's GitHub releases. bootaarch lists Arch Linux ARM's repos first, so Omarchy's repo only fills gaps.
 The purple "In Bazzite/CachyOS/Omarchy" chips say whose installer also offers the item.
 
 ## x86 apps on ARM: scripts you read and run
@@ -172,7 +178,7 @@ it installs from Flathub like any other app. On ARM, while Flathub has no ARM bu
 it runs through FEX-Emu (in System), from a script in `x86/`. When Flathub adds an ARM build, the item uses it instead,
 as Chrome's now does. SteamCMD and FEX-Emu are listed on ARM only.
 
-Apps & Helpers shows those scripts with an "Open script" button and never runs them: read one, then run it yourself
+Jigs shows those scripts with an "Open script" button and never runs them: read one, then run it yourself
 (`bash x86/zoom.sh plan` first shows what it would do). They install for you only, under `~/.local/share/arch-apps/x86/`, need no root, check the vendor's
 SHA-256 where one is published, and record every download's SHA-256 next to the app. `x86/lib.sh` explains the
 layout, and why apps with a window use FEX's own Ubuntu 24.04 image (FEX_ROOTFS) rather than Omarchy's, which

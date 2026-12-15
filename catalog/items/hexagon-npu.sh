@@ -2,12 +2,12 @@
 NAME="Hexagon NPU (Zenbook A16)"
 SUMMARY="Lets programs use the A16's NPU, such as llama.cpp's Hexagon backend for local AI models: Qualcomm's FastRPC library and service, the A16 firmware with the NPU's DSP shells, access for your account, and a kernel driver fix so an interrupted NPU program doesn't leak memory until the next reboot. Only shown on the Zenbook A16."
 CATEGORY="AI & agents"
-FROM="arch-apps, with Omarchy's fastrpc and A16 firmware, and arch-minimal's driver fix (packages/fastrpc-reclaim-dkms)"
+FROM="jigs, with Omarchy's fastrpc and A16 firmware, and bootaarch's driver fix (packages/fastrpc-reclaim-dkms)"
 PACKAGES=(fastrpc)
 # The driver fix is built by DKMS against the running kernel's headers, so those come too, with the tools to build it.
 _kernel=$(pacman -Qqo "/usr/lib/modules/$(uname -r)/vmlinuz" 2>/dev/null || echo linux)
 DEPENDS=(asus-zenbook-a16-firmware dkms "$_kernel-headers" base-devel git)
-# arch-minimal's commit with the driver fix: git checks the files against it.
+# bootaarch's commit with the driver fix: git checks the files against it.
 _fix_commit=a4146cbd21e8f8fe37a038b95a21d36d0be6f552
 _fix_package=fastrpc-reclaim-dkms-7.3.6.1-1-any.pkg.tar.zst
 
@@ -19,10 +19,10 @@ root_install() {
   home=$(getent passwd "$user" | cut -d: -f6)
   say "Let your account open the NPU (the fastrpc group, from your next login):"
   run gpasswd -a "$user" fastrpc
-  say "Build the driver fix as you, from arch-minimal at ${_fix_commit:0:7}, then install it; DKMS builds it for this kernel:"
-  if [[ $PLAN == 1 ]]; then dir=/tmp/arch-apps-npu.XXXXXX; else dir=$(mktemp -d /tmp/arch-apps-npu.XXXXXX); fi
+  say "Build the driver fix as you, from bootaarch at ${_fix_commit:0:7}, then install it; DKMS builds it for this kernel:"
+  if [[ $PLAN == 1 ]]; then dir=/tmp/jigs-npu.XXXXXX; else dir=$(mktemp -d /tmp/jigs-npu.XXXXXX); fi
   run chown "$user" "$dir"
-  run runuser -u "$user" -- git clone --quiet --filter=blob:none --no-checkout https://github.com/jc372/arch-minimal "$dir/src"
+  run runuser -u "$user" -- git clone --quiet --filter=blob:none --no-checkout https://github.com/thinhammer/bootaarch "$dir/src"
   run runuser -u "$user" -- git -C "$dir/src" checkout --quiet "$_fix_commit"
   run runuser -u "$user" -- env HOME="$home" PKGDEST="$dir" PKGEXT=.pkg.tar.zst makepkg --noconfirm -D "$dir/src/packages/fastrpc-reclaim-dkms"
   run pacman -U --needed --noconfirm "$dir/$_fix_package"
