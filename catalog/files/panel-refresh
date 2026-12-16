@@ -1,0 +1,34 @@
+#!/bin/bash
+# panel-refresh 60|max: the laptop's built-in panel at 60 Hz, or back at the highest refresh rate it offers, at the
+# size it runs at now. KDE Plasma (kscreen-doctor); KWin remembers the choice. Other screens are left alone.
+# The Battery saver jig runs it: 60 Hz is the same picture as 120 Hz and uses less battery.
+set -u
+want=${1:?usage: panel-refresh 60|max}
+[[ $want == 60 || $want == max ]] || { echo "usage: panel-refresh 60|max" >&2; exit 2; }
+command -v kscreen-doctor >/dev/null || { echo "kscreen-doctor isn't installed (it comes with Plasma's kscreen)." >&2; exit 1; }
+# kscreen-doctor -o, colours removed, one record an output: "Output: 1 eDP-1 enabled connected priority 1 Panel
+# Modes: 1:2880x1800@120.00*! 2:2880x1800@60.00 ...", * the current mode. Prints "output mode-id" for the built-in
+# panel (eDP, or listed as Panel): its 59-61 Hz mode, or its fastest, at the current size.
+pick=$(kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk -v RS='Output: ' -v want="$want" '
+  NR > 1 && ($2 ~ /^eDP/ || / Panel /) {
+    cur = ""; n = 0
+    for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+:[0-9]+x[0-9]+@[0-9.]+/) {
+      split($i, a, /[:@]/); hz = a[3]; sub(/[^0-9.].*$/, "", hz)
+      id[++n] = a[1]; size[n] = a[2]; rate[n] = hz + 0
+      if ($i ~ /\*/) { cur = a[2]; curid = a[1] }
+    }
+    best = ""; bestrate = 0
+    for (j = 1; j <= n; j++) if (size[j] == cur) {
+      if (want == 60 && rate[j] >= 59 && rate[j] <= 61) { best = id[j]; break }
+      if (want == "max" && rate[j] > bestrate) { best = id[j]; bestrate = rate[j] }
+    }
+    if (best != "") print $2, best, (best == curid ? "same" : "change")
+    exit
+  }')
+if [[ -z $pick ]]; then
+  echo "No built-in panel with a $want Hz mode at its current size: nothing to change."
+  exit 0
+fi
+read -r output mode same <<<"$pick"
+if [[ $same == same ]]; then echo "$output already runs at that rate."; exit 0; fi
+kscreen-doctor "output.$output.mode.$mode"
