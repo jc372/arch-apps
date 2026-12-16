@@ -139,6 +139,12 @@ once the catalog has loaded, then quits (`JIGS_SCREENSHOT_CATEGORY=Streaming` pi
 `test/vm-apps.py` installs, runs and removes items inside a VM installed by bootaarch's VM test, never on the
 computer running it.
 
+## Trademarks
+
+Jigs is an independent project. It is not affiliated with, sponsored or endorsed by Arch Linux, Arch Linux ARM,
+Omarchy, Basecamp, CachyOS, Bazzite, Flathub or the makers of the apps in its catalog. Their names appear here only
+to say where an app or an install method comes from, and belong to their owners.
+
 ## Credits
 
 - Bazzite (`ublue-os/bazzite`, Apache-2.0): the virtual monitor scripts in `catalog/files/`, changed as their
