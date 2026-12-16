@@ -149,7 +149,7 @@ to say where an app or an install method comes from, and belong to their owners.
 
 - Bazzite (`ublue-os/bazzite`, Apache-2.0): the virtual monitor scripts in `catalog/files/`, changed as their
   headers say. The license is `catalog/files/LICENSE-bazzite-Apache-2.0`.
-- Omarchy (`basecamp/omarchy`) and CachyOS (`CachyOS/CachyOS-Welcome`, `CachyOS/packageinstaller`): the choice of
+- Omarchy (`omacom/omarchy`) and CachyOS (`CachyOS/CachyOS-Welcome`, `CachyOS/packageinstaller`): the choice of
   items and their steps, written again here, with each item naming its source.
 
 ## Packaging and the first login
