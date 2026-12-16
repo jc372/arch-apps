@@ -112,7 +112,7 @@ ApplicationWindow {
                     anchors.fill: parent
                     ColumnLayout {
                         Layout.fillWidth: true
-                        Label { text: "Welcome to your new Arch Linux"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.2 }
+                        Label { text: "Welcome to your new system"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.2 }
                         Label {
                             text: "The install gave you the system, the desktop and your laptop's Snapdragon support. Everything else "
                                 + "comes from here: pick what you want, and each one shows the exact commands before it runs. "
@@ -158,7 +158,7 @@ ApplicationWindow {
                     anchors.fill: parent
                     Label { text: "thinhammer tools"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.15 }
                     Label {
-                        text: "Tools by thinhammer, the author of this installer and Jigs, made while running Arch Linux on "
+                        text: "Tools by thinhammer, the author of bootaarch and Jigs, made while running Linux on "
                             + "Snapdragon laptops (the ASUS Zenbook A16 and Vivobook S15). Free and open source, MIT license. "
                             + "Each installs from its GitHub release, checked against the release's SHA256SUMS.<br>"
                             + "<a href=\"https://github.com/thinhammer/shrew\">Shrew</a>: a system monitor that also watches the kernel "

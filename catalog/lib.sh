@@ -157,7 +157,7 @@ root_phase() {   # root_phase install|remove|run
       case $from in
         pacman)
           # -Syu with the install: Arch doesn't support installing new packages onto an out-of-date system.
-          say "Install from the system's repos, updating the rest of the system with it (Arch needs both together):"
+          say "Install from the system's repos, updating the rest of the system with it (pacman needs both together):"
           run pacman -Syu --needed --noconfirm "${PACKAGES[@]}" "${DEPENDS[@]}" ;;
         flatpak)
           flatpak_ready
