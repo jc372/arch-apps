@@ -1,6 +1,6 @@
 # screensavers.sh: a jig; catalog/lib.sh explains the format.
 NAME="Screensavers"
-SUMMARY="Lock screens for KDE Plasma 6. Take a voyage through the creation of the universe, and relive the classic days with modern versions of Flame, Starfield, Plasma, digital rain and the Game of Life."
+SUMMARY="Lock screens for KDE Plasma 6. Take a voyage through the creation of the universe or dive to the floor of the sea, and relive the classic days with modern versions of Flame, Starfield, Plasma, Lava Lamp, digital rain and the Game of Life."
 CATEGORY="thinhammer tools"
 FROM="jigs (thinhammer/fixtures)"
 ORIGIN="GitHub: thinhammer/fixtures releases"
