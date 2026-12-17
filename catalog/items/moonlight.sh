@@ -1,4 +1,4 @@
-# moonlight.sh: a catalog item; catalog/lib.sh explains the format.
+# moonlight.sh: a jig; catalog/lib.sh explains the format.
 NAME="Moonlight"
 SUMMARY="Play games streamed from another computer running Sunshine or a GeForce PC."
 CATEGORY="Streaming"

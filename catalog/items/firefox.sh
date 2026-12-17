@@ -1,4 +1,4 @@
-# firefox.sh: a catalog item; catalog/lib.sh explains the format.
+# firefox.sh: a jig; catalog/lib.sh explains the format.
 NAME="Firefox"
 SUMMARY="Mozilla's web browser."
 CATEGORY="Browsers"

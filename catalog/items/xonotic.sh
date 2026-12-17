@@ -1,4 +1,4 @@
-# xonotic.sh: a catalog item; catalog/lib.sh explains the format.
+# xonotic.sh: a jig; catalog/lib.sh explains the format.
 NAME="Xonotic"
 SUMMARY="Fast arena shooter."
 CATEGORY="Games"

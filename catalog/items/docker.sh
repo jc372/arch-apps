@@ -1,4 +1,4 @@
-# docker.sh: a catalog item; catalog/lib.sh explains the format.
+# docker.sh: a jig; catalog/lib.sh explains the format.
 NAME="Docker"
 SUMMARY="Run containers: databases and services for development, without installing them on the system."
 CATEGORY="Development"

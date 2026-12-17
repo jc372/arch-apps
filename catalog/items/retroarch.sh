@@ -1,4 +1,4 @@
-# retroarch.sh: a catalog item; catalog/lib.sh explains the format.
+# retroarch.sh: a jig; catalog/lib.sh explains the format.
 NAME="RetroArch"
 SUMMARY="Classic console and arcade games through libretro cores."
 CATEGORY="Emulators"

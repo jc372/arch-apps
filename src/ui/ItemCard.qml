@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// One catalog item: what it is, which project's installer it follows, where it comes from on this machine,
+// One jig: what it is, which project's installer it follows, where it comes from on this machine,
 // and one button that adds it to (or takes it off) the list of changes to review.
 Frame {
     id: card
@@ -25,8 +25,8 @@ Frame {
         if (!available) return item.source.replace(/^none: /, "")
         if (isScript) return "Script you run"
         if (item.source === "flatpak") return "Flathub: " + item.flatpak
-        if (item.source === "pacman" && fromOmarchyRepo) return "Omarchy's repo"
-        if (item.source === "pacman") return item.repos
+        if (item.source === "repos" && fromOmarchyRepo) return "Omarchy's repo"
+        if (item.source === "repos") return item.repos
         if (item.origin) return item.origin
         if (item.repos) return item.repos
         return isAction ? "Runs commands" : "Script"
@@ -83,6 +83,15 @@ Frame {
                 Chip { required property string modelData; text: "In " + modelData; tint: "#7a5bd6" }
             }
             Chip {
+                visible: card.available && (card.item.trust === "third-party" || card.item.trust === "direct" || card.item.trust === "unsigned")
+                text: card.item.trust === "unsigned" ? "✖ Unsigned: refused" : card.item.trust === "direct" ? "⚠ Vendor download" : "⚠ Third party"
+                tint: card.item.trust === "unsigned" ? "#c0392b" : "#d68a1e"
+                HoverHandler { id: trustHover }
+                ToolTip.visible: trustHover.hovered
+                ToolTip.text: card.item.why
+            }
+            Chip { visible: card.item.trust === "verified"; text: "✓ Verified publisher"; tint: "#2e9d5b" }
+            Chip {
                 text: card.sourceText()
                 tint: !card.available ? "#c0392b" : card.isScript ? "#1f9e8f" : card.fromOmarchyRepo ? "#d68a1e" : "#3d7fd6"
             }
@@ -118,7 +127,7 @@ Frame {
                 onClicked: Qt.openUrlExternally("file://" + card.item.script)
             }
             Button {
-                visible: !card.isScript && !card.isManual && (card.available || card.isInstalled)
+                visible: !card.isScript && !card.isManual && ((card.available && card.item.trust !== "unsigned") || card.isInstalled)
                 checkable: true
                 checked: card.choice !== ""
                 text: card.isAction ? (checked ? "✓ Will run" : "Run")

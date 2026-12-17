@@ -1,4 +1,4 @@
-# remove-orphans.sh: a catalog item; catalog/lib.sh explains the format.
+# remove-orphans.sh: a jig; catalog/lib.sh explains the format.
 NAME="Remove unneeded packages"
 SUMMARY="Removes packages that were installed as dependencies and that nothing needs any more."
 CATEGORY="Fixes"

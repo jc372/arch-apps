@@ -1,4 +1,4 @@
-# oomd.sh: a catalog item; catalog/lib.sh explains the format.
+# oomd.sh: a jig; catalog/lib.sh explains the format.
 NAME="Freeze protection (systemd-oomd)"
 SUMMARY="Stops the app using the most memory before the whole system freezes when memory runs out."
 CATEGORY="System"

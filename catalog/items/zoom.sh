@@ -1,4 +1,4 @@
-# zoom.sh: a catalog item; catalog/lib.sh explains the format.
+# zoom.sh: a jig; catalog/lib.sh explains the format.
 NAME="Zoom"
 CATEGORY="Communication"
 FROM="Popular on Linux"

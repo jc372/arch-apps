@@ -1,4 +1,4 @@
-# lutris.sh: a catalog item; catalog/lib.sh explains the format.
+# lutris.sh: a jig; catalog/lib.sh explains the format.
 NAME="Lutris"
 SUMMARY="One library for games from many stores and emulators."
 CATEGORY="Gaming"

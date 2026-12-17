@@ -1,4 +1,4 @@
-# hexagon-npu.sh: a catalog item; catalog/lib.sh explains the format.
+# hexagon-npu.sh: a jig; catalog/lib.sh explains the format.
 NAME="Hexagon NPU (Zenbook A16)"
 SUMMARY="Lets programs use the A16's NPU, such as llama.cpp's Hexagon backend for local AI models: Qualcomm's FastRPC library and service, the A16 firmware with the NPU's DSP shells, access for your account, and a kernel driver fix so an interrupted NPU program doesn't leak memory until the next reboot. Only shown on the Zenbook A16."
 CATEGORY="AI & agents"

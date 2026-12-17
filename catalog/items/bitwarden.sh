@@ -1,4 +1,4 @@
-# bitwarden.sh: a catalog item; catalog/lib.sh explains the format.
+# bitwarden.sh: a jig; catalog/lib.sh explains the format.
 NAME="Bitwarden"
 SUMMARY="Password manager, synced across devices."
 CATEGORY="Security & privacy"

@@ -1,4 +1,4 @@
-# localsend.sh: a catalog item; catalog/lib.sh explains the format.
+# localsend.sh: a jig; catalog/lib.sh explains the format.
 NAME="LocalSend"
 SUMMARY="Send files to nearby phones and computers over your own Wi-Fi, no cloud."
 CATEGORY="Network & sync"

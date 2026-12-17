@@ -1,4 +1,4 @@
-# duckstation.sh: a catalog item; catalog/lib.sh explains the format.
+# duckstation.sh: a jig; catalog/lib.sh explains the format.
 NAME="DuckStation"
 SUMMARY="PlayStation games."
 CATEGORY="Emulators"

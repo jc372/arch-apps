@@ -1,4 +1,4 @@
-# supertuxkart.sh: a catalog item; catalog/lib.sh explains the format.
+# supertuxkart.sh: a jig; catalog/lib.sh explains the format.
 NAME="SuperTuxKart"
 SUMMARY="Kart racing with Tux and friends, online or split-screen."
 CATEGORY="Games"

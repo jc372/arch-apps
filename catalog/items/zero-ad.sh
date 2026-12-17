@@ -1,4 +1,4 @@
-# zero-ad.sh: a catalog item; catalog/lib.sh explains the format.
+# zero-ad.sh: a jig; catalog/lib.sh explains the format.
 NAME="0 A.D."
 SUMMARY="Historical real-time strategy."
 CATEGORY="Games"

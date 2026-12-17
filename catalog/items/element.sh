@@ -1,4 +1,4 @@
-# element.sh: a catalog item; catalog/lib.sh explains the format.
+# element.sh: a jig; catalog/lib.sh explains the format.
 NAME="Element"
 SUMMARY="Matrix chat, encrypted."
 CATEGORY="Communication"

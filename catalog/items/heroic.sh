@@ -1,4 +1,4 @@
-# heroic.sh: a catalog item; catalog/lib.sh explains the format.
+# heroic.sh: a jig; catalog/lib.sh explains the format.
 NAME="Heroic Games Launcher"
 SUMMARY="Your Epic, GOG and Amazon Prime games, with Wine and Proton set up for you."
 CATEGORY="Gaming"

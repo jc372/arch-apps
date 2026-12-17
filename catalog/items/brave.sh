@@ -1,4 +1,4 @@
-# brave.sh: a catalog item; catalog/lib.sh explains the format.
+# brave.sh: a jig; catalog/lib.sh explains the format.
 NAME="Brave"
 SUMMARY="A Chromium-based browser that blocks ads and trackers."
 CATEGORY="Browsers"

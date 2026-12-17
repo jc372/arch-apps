@@ -1,4 +1,4 @@
-# luanti.sh: a catalog item; catalog/lib.sh explains the format.
+# luanti.sh: a jig; catalog/lib.sh explains the format.
 NAME="Luanti"
 SUMMARY="A voxel sandbox like Minecraft, with many free games (formerly Minetest)."
 CATEGORY="Games"

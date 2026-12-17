@@ -1,10 +1,11 @@
-# sunshine.sh: a catalog item; catalog/lib.sh explains the format.
+# sunshine.sh: a jig; catalog/lib.sh explains the format.
 NAME="Sunshine"
 SUMMARY="Stream this computer's screen and games to Moonlight on a TV, phone, tablet or another computer."
 CATEGORY="Streaming"
 FROM="Bazzite (ujust setup-sunshine), Omarchy (omarchy-install-service-sunshine)"
 PACKAGES=(sunshine)
 FLATPAK=dev.lizardbyte.app.Sunshine
+PREFER=repos   # the Flatpak needs extra setup to capture the screen, which this jig doesn't do
 # Installed means the package or app is there, and (from the repos) its service is set to start at login.
 is_installed() {
   if [[ $(source_of) == pacman ]]; then

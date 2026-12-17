@@ -1,4 +1,4 @@
-# openttd.sh: a catalog item; catalog/lib.sh explains the format.
+# openttd.sh: a jig; catalog/lib.sh explains the format.
 NAME="OpenTTD"
 SUMMARY="Build a transport empire (Transport Tycoon Deluxe, free)."
 CATEGORY="Games"

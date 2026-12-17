@@ -1,4 +1,4 @@
-# intellij-community.sh: a catalog item; catalog/lib.sh explains the format.
+# intellij-community.sh: a jig; catalog/lib.sh explains the format.
 NAME="IntelliJ IDEA Community"
 SUMMARY="Java and Kotlin IDE."
 CATEGORY="Development"

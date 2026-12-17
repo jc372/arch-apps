@@ -1,4 +1,4 @@
-# github-desktop.sh: a catalog item; catalog/lib.sh explains the format.
+# github-desktop.sh: a jig; catalog/lib.sh explains the format.
 NAME="GitHub Desktop"
 SUMMARY="Git with a window: commits, branches and pull requests."
 CATEGORY="Development"

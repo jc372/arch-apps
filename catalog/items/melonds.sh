@@ -1,4 +1,4 @@
-# melonds.sh: a catalog item; catalog/lib.sh explains the format.
+# melonds.sh: a jig; catalog/lib.sh explains the format.
 NAME="melonDS"
 SUMMARY="Nintendo DS games."
 CATEGORY="Emulators"

@@ -1,4 +1,4 @@
-# rpcs3.sh: a catalog item; catalog/lib.sh explains the format.
+# rpcs3.sh: a jig; catalog/lib.sh explains the format.
 NAME="RPCS3"
 SUMMARY="PlayStation 3 games. Demanding: many games are slow on a laptop."
 CATEGORY="Emulators"

@@ -1,4 +1,4 @@
-# flycast.sh: a catalog item; catalog/lib.sh explains the format.
+# flycast.sh: a jig; catalog/lib.sh explains the format.
 NAME="Flycast"
 SUMMARY="Dreamcast, Naomi and Atomiswave games."
 CATEGORY="Emulators"

@@ -1,4 +1,4 @@
-# minecraft-launcher.sh: a catalog item; catalog/lib.sh explains the format.
+# minecraft-launcher.sh: a jig; catalog/lib.sh explains the format.
 NAME="Minecraft Launcher"
 CATEGORY="Games"
 FROM="Popular on Linux"

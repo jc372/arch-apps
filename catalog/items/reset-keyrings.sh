@@ -1,4 +1,4 @@
-# reset-keyrings.sh: a catalog item; catalog/lib.sh explains the format.
+# reset-keyrings.sh: a jig; catalog/lib.sh explains the format.
 NAME="Reset package keyrings"
 SUMMARY="When updates fail with signature or key errors: rebuilds pacman's keyring from the installed keyring packages."
 CATEGORY="Fixes"

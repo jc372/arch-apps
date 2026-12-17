@@ -77,7 +77,14 @@ need_rootfs() {
 # fetch URL [SHA256] [FILE NAME]: download into the work folder over HTTPS. With a checksum the vendor published, a mismatch
 # stops everything; without one, the file's SHA-256 is printed and recorded so you can compare it later.
 fetch() {
-  local url=$1 sum=${2:-} file
+  local url=$1 sum=${2:-} file answer
+  if [[ -z $sum ]] && (( ! PLAN )) && [[ ${JIGS_ALLOW_UNVERIFIED:-} != 1 ]]; then
+    say "⚠ The vendor publishes no checksum or signature for $url"
+    say "  Only HTTPS vouches for it. (To accept without being asked: JIGS_ALLOW_UNVERIFIED=1.)"
+    [[ -t 0 ]] || die "not downloading an unverified file"
+    read -r -p '  Type yes to download it anyway: ' answer
+    [[ $answer == yes ]] || die "stopped. Nothing was installed."
+  fi
   file=$WORK/${3:-$(basename "${url%%\?*}")}
   run curl -fL --proto '=https' --tlsv1.2 --progress-bar -o "$file" "$url"
   (( PLAN )) && { [[ -n $sum ]] && say "  (then checks its SHA-256 against the vendor's: $sum)"; FETCHED=$file; return 0; }

@@ -1,4 +1,4 @@
-# tailscale.sh: a catalog item; catalog/lib.sh explains the format.
+# tailscale.sh: a jig; catalog/lib.sh explains the format.
 NAME="Tailscale"
 SUMMARY="A private network between your devices, anywhere: stream, share files and SSH as if you were at home."
 CATEGORY="Network & sync"

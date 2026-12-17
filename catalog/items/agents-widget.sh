@@ -1,4 +1,4 @@
-# agents-widget.sh: a catalog item; catalog/lib.sh explains the format.
+# agents-widget.sh: a jig; catalog/lib.sh explains the format.
 NAME="Fixtures for Plasma"
 SUMMARY="Panel widgets for KDE Plasma 6: Agents (your AI coding agents' usage and limits: Claude, Codex and others), Power (battery charge limit and power modes), Tailscale, and a Shrew tray icon."
 CATEGORY="thinhammer tools"

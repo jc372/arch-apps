@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Jigs
-GenericName=Apps & Helpers
-Comment=Install apps and helpers, from CachyOS, Omarchy and Bazzite's installers, and see every command first
+GenericName=App Installer
+Comment=Install apps from short, reviewed jigs, and see every command first
 Exec=jigs-gui
-Icon=system-software-install
+Icon=com.thinhammer.jigs
 Categories=System;PackageManager;Settings;
 Keywords=install;apps;sunshine;steam;flatpak;fixes;

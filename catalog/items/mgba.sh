@@ -1,4 +1,4 @@
-# mgba.sh: a catalog item; catalog/lib.sh explains the format.
+# mgba.sh: a jig; catalog/lib.sh explains the format.
 NAME="mGBA"
 SUMMARY="Game Boy, Game Boy Color and Game Boy Advance games."
 CATEGORY="Emulators"

@@ -1,4 +1,4 @@
-# spotify.sh: a catalog item; catalog/lib.sh explains the format.
+# spotify.sh: a jig; catalog/lib.sh explains the format.
 NAME="Spotify"
 CATEGORY="Media"
 FROM="Popular on Linux"

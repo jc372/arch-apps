@@ -1,4 +1,4 @@
-# obsidian.sh: a catalog item; catalog/lib.sh explains the format.
+# obsidian.sh: a jig; catalog/lib.sh explains the format.
 NAME="Obsidian"
 SUMMARY="Notes in plain Markdown files, linked together."
 CATEGORY="Office & notes"

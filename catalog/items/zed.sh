@@ -1,4 +1,4 @@
-# zed.sh: a catalog item; catalog/lib.sh explains the format.
+# zed.sh: a jig; catalog/lib.sh explains the format.
 NAME="Zed"
 SUMMARY="A fast, modern code editor with built-in AI and collaboration."
 CATEGORY="Development"

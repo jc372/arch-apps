@@ -1,4 +1,4 @@
-# xemu.sh: a catalog item; catalog/lib.sh explains the format.
+# xemu.sh: a jig; catalog/lib.sh explains the format.
 NAME="xemu"
 SUMMARY="Original Xbox games."
 CATEGORY="Emulators"

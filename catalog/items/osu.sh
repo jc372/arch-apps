@@ -1,4 +1,4 @@
-# osu.sh: a catalog item; catalog/lib.sh explains the format.
+# osu.sh: a jig; catalog/lib.sh explains the format.
 NAME="osu!"
 CATEGORY="Games"
 FROM="Popular on Linux"

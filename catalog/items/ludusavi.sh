@@ -1,4 +1,4 @@
-# ludusavi.sh: a catalog item; catalog/lib.sh explains the format.
+# ludusavi.sh: a jig; catalog/lib.sh explains the format.
 NAME="Ludusavi"
 SUMMARY="Back up and restore game saves."
 CATEGORY="Gaming"

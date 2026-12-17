@@ -1,4 +1,4 @@
-# protonplus.sh: a catalog item; catalog/lib.sh explains the format.
+# protonplus.sh: a jig; catalog/lib.sh explains the format.
 NAME="ProtonPlus"
 SUMMARY="Install and update Proton and Wine versions for Steam, Lutris and Heroic."
 CATEGORY="Gaming"

@@ -1,4 +1,4 @@
-# remove-db-lock.sh: a catalog item; catalog/lib.sh explains the format.
+# remove-db-lock.sh: a jig; catalog/lib.sh explains the format.
 NAME="Remove pacman's lock"
 SUMMARY="When pacman says 'unable to lock database' after an interrupted update: removes the lock, only if no pacman is running."
 CATEGORY="Fixes"

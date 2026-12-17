@@ -1,4 +1,4 @@
-# battery-saver.sh: a catalog item; catalog/lib.sh explains the format.
+# battery-saver.sh: a jig; catalog/lib.sh explains the format.
 NAME="Battery saver"
 SUMMARY="For laptops with KDE Plasma: the built-in screen at 60 Hz instead of 120 (same picture, less power), the power saver profile whenever it runs on battery, dark mode (less power on OLED screens), and the Power widget, with its switch to stop charging at 80%."
 CATEGORY="System"

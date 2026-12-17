@@ -1,4 +1,4 @@
-# ppsspp.sh: a catalog item; catalog/lib.sh explains the format.
+# ppsspp.sh: a jig; catalog/lib.sh explains the format.
 NAME="PPSSPP"
 SUMMARY="PSP games."
 CATEGORY="Emulators"

@@ -1,4 +1,4 @@
-# microsoft-edge.sh: a catalog item; catalog/lib.sh explains the format.
+# microsoft-edge.sh: a jig; catalog/lib.sh explains the format.
 NAME="Microsoft Edge"
 CATEGORY="Browsers"
 FROM="Popular on Linux"

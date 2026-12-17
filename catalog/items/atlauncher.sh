@@ -1,4 +1,4 @@
-# atlauncher.sh: a catalog item; catalog/lib.sh explains the format.
+# atlauncher.sh: a jig; catalog/lib.sh explains the format.
 NAME="ATLauncher"
 SUMMARY="Minecraft modpacks, installed and updated for you."
 CATEGORY="Gaming"

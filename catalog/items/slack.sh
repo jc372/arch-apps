@@ -1,4 +1,4 @@
-# slack.sh: a catalog item; catalog/lib.sh explains the format.
+# slack.sh: a jig; catalog/lib.sh explains the format.
 NAME="Slack"
 CATEGORY="Communication"
 FROM="Popular on Linux"

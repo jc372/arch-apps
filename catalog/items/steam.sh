@@ -1,4 +1,4 @@
-# steam.sh: a catalog item; catalog/lib.sh explains the format.
+# steam.sh: a jig; catalog/lib.sh explains the format.
 NAME="Steam"
 SUMMARY="Valve's game store and launcher, with Proton for Windows games."
 CATEGORY="Gaming"

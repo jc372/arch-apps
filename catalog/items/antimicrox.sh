@@ -1,4 +1,4 @@
-# antimicrox.sh: a catalog item; catalog/lib.sh explains the format.
+# antimicrox.sh: a jig; catalog/lib.sh explains the format.
 NAME="AntiMicroX"
 SUMMARY="Use a game controller as a keyboard and mouse."
 CATEGORY="Gaming"

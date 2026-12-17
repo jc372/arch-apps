@@ -1,4 +1,4 @@
-# vscode.sh: a catalog item; catalog/lib.sh explains the format.
+# vscode.sh: a jig; catalog/lib.sh explains the format.
 NAME="Visual Studio Code"
 SUMMARY="Microsoft's code editor, with its extension marketplace."
 CATEGORY="Development"

@@ -211,7 +211,7 @@ OFFICE, AUDIO, VIDEO, GFX = "Office and notes", "Media › Music and audio", "Me
 NET, SEC, HW, SYS = "Internet and downloads", "Security and privacy", "Hardware", "System"
 VIRT, FIX, SNAP = "Virtualization and x86 apps", "Fixes and maintenance", "Snapdragon"
 
-OMARCHY = [  # basecamp/omarchy bin/omarchy-install-*
+OMARCHY = [  # omacom/omarchy bin/omarchy-install-*
  (AI, "ai-chatgpt", "ChatGPT / Codex desktop app", ["openai-codex-desktop"], None, None),
  (AI, "ai-claude", "Claude desktop app", ["claude-desktop"], None, None),
  (AI, "ai-cli claude", "Claude Code", ["claude-code"], None, None),

@@ -1,4 +1,4 @@
-# browser-profiles-in-ram.sh: a catalog item; catalog/lib.sh explains the format.
+# browser-profiles-in-ram.sh: a jig; catalog/lib.sh explains the format.
 NAME="Browser profiles in memory"
 SUMMARY="Keeps browser profiles in RAM and syncs them to disk regularly: faster browsers, less SSD wear."
 CATEGORY="System"

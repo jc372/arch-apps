@@ -1,4 +1,4 @@
-# google-chrome.sh: a catalog item; catalog/lib.sh explains the format.
+# google-chrome.sh: a jig; catalog/lib.sh explains the format.
 NAME="Google Chrome"
 CATEGORY="Browsers"
 FROM="Popular on Linux"

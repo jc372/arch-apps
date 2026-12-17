@@ -1,4 +1,4 @@
-# godot.sh: a catalog item; catalog/lib.sh explains the format.
+# godot.sh: a jig; catalog/lib.sh explains the format.
 NAME="Godot"
 SUMMARY="Game engine for 2D and 3D games."
 CATEGORY="Development"

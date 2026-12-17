@@ -1,4 +1,4 @@
-# protonvpn.sh: a catalog item; catalog/lib.sh explains the format.
+# protonvpn.sh: a jig; catalog/lib.sh explains the format.
 NAME="Proton VPN"
 SUMMARY="Proton's VPN."
 CATEGORY="Security & privacy"

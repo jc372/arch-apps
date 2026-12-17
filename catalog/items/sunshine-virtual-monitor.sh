@@ -1,9 +1,10 @@
-# sunshine-virtual-monitor.sh: a catalog item; catalog/lib.sh explains the format.
+# sunshine-virtual-monitor.sh: a jig; catalog/lib.sh explains the format.
 NAME="Virtual monitor for Sunshine"
 SUMMARY="When Moonlight connects, stream a virtual screen at the client's resolution and refresh rate, with this laptop's own screens turned off; they come back when it disconnects. KDE Plasma."
 CATEGORY="Streaming"
 FROM="Bazzite (ujust setup-sunshine virtual-monitor, sunshine-start-vmon)"
 DEPENDS=(krfb jq)   # the virtual screen, and reading Plasma's screen list
+DEPENDS_apt=(krfb jq) DEPENDS_dnf=(krfb jq) DEPENDS_zypper=(krfb jq)
 NEEDS=(sunshine)
 is_installed() { [[ -x $HOME/.local/bin/sunshine-start-vmon ]] && grep -q '"Virtual Monitor"' "$(sunshine_apps)" 2>/dev/null; }
 sunshine_apps() {

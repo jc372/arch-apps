@@ -3,7 +3,8 @@
   sunshine-add-app.py APPS_JSON SCRIPTS_DIR
   sunshine-add-app.py --remove APPS_JSON
 
-The entry is Bazzite's (ujust setup-sunshine virtual-monitor), with the scripts in SCRIPTS_DIR. Other apps are kept.
+The entry is Bazzite's (ujust setup-sunshine virtual-monitor; ublue-os/bazzite, Apache-2.0, see
+LICENSE-bazzite-Apache-2.0), with the scripts in SCRIPTS_DIR. Other apps are kept.
 """
 import json, os, sys
 

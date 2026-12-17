@@ -2,17 +2,18 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
   "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <!-- Lets the app run the root part of jigs after an administrator password,
-     remembered for a few minutes so one run asks once. Only /usr/bin/jigs, which only runs the installed
-     catalog in /usr/share/jigs. -->
+     remembered for a few minutes so one run asks once. Only the installed jigs, which runs only its own installed or
+     signed catalog. -->
 <policyconfig>
+  <icon_name>com.thinhammer.jigs</icon_name>
   <action id="com.thinhammer.jigs.root">
     <description>Install or change apps with jigs</description>
-    <message>Apps &amp; Helpers needs your password to install or change software</message>
+    <message>Jigs needs your password to install or change software</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>auth_admin_keep</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/jigs</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">@CMAKE_INSTALL_FULL_BINDIR@/jigs</annotate>
   </action>
 </policyconfig>

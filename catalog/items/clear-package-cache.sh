@@ -1,4 +1,4 @@
-# clear-package-cache.sh: a catalog item; catalog/lib.sh explains the format.
+# clear-package-cache.sh: a jig; catalog/lib.sh explains the format.
 NAME="Clear old downloaded packages"
 SUMMARY="Frees disk space by keeping only the two newest downloaded versions of each package (paccache)."
 CATEGORY="Fixes"

@@ -1,0 +1,13 @@
+name: check
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -I tools/check-catalog.py
+      - run: bash test/policy.sh

@@ -1,4 +1,4 @@
-# minecraft-bedrock.sh: a catalog item; catalog/lib.sh explains the format.
+# minecraft-bedrock.sh: a jig; catalog/lib.sh explains the format.
 NAME="Minecraft Bedrock Launcher"
 SUMMARY="Minecraft Bedrock Edition, from the Android version (you need to own it on Google Play)."
 CATEGORY="Gaming"

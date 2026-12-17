@@ -29,9 +29,16 @@ ApplicationWindow {
         const q = search.text.toLowerCase()
         return backend.items.filter(i => (category === "All" || i.category === category)
             && (q === "" || (i.name + " " + i.summary + " " + i.from).toLowerCase().includes(q)))
-            .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.name.localeCompare(b.name))
+            .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || rank(a) - rank(b) || a.name.localeCompare(b.name))
     }
+    // The chosen jigs that reach outside the distro's own repos: the review names them and asks.
+    function outside() {
+        return backend.items.filter(i => (choices[i.id] === "install" || choices[i.id] === "run")
+            && (i.trust === "third-party" || i.trust === "direct"))
+    }
+    function rank(i) { return ["distro", "verified", "third-party", "direct", "unsigned"].indexOf(i.trust) }
     function review() {
+        acceptOutside.checked = false
         let text = ""
         for (const action of ["install", "remove", "run"]) {
             const ids = idsFor(action)
@@ -47,7 +54,7 @@ ApplicationWindow {
             anchors.margins: 6
             Label { text: "Jigs"; font.bold: true; font.pointSize: Qt.application.font.pointSize * 1.3 }
             Label {
-                text: "the useful installers from CachyOS, Omarchy and Bazzite, each one readable before it runs"
+                text: "reviewed jigs, each one readable before it runs"
                 opacity: 0.7
                 elide: Text.ElideRight
                 Layout.fillWidth: true
@@ -160,7 +167,7 @@ ApplicationWindow {
                     Label {
                         text: "Tools by thinhammer, the author of bootaarch and Jigs, made while running Linux on "
                             + "Snapdragon laptops (the ASUS Zenbook A16 and Vivobook S15). Free and open source, MIT license. "
-                            + "Each installs from its GitHub release, checked against the release's SHA256SUMS.<br>"
+                            + "Each installs from its GitHub release, which has to be signed.<br>"
                             + "<a href=\"https://github.com/thinhammer/shrew\">Shrew</a>: a system monitor that also watches the kernel "
                             + "log for the problems seen on the A16. "
                             + "<a href=\"https://github.com/thinhammer/fixtures\">Fixtures</a>: Plasma panel widgets for AI agent usage, "
@@ -255,10 +262,26 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 TextArea { id: planText; readOnly: true; font.family: "monospace"; wrapMode: TextEdit.NoWrap }
             }
+            Label {
+                visible: window.outside().length > 0
+                text: "⚠ Outside your distribution's own repos:\n"
+                    + window.outside().map(i => "• " + i.name + ": " + i.why).join("\n")
+                wrapMode: Text.WordWrap
+                color: "#d68a1e"
+                Layout.fillWidth: true
+            }
+            CheckBox {
+                id: acceptOutside
+                visible: window.outside().length > 0
+                text: "I've read these commands and accept software from those sources"
+            }
         }
         footer: DialogButtonBox {
             Button { text: "Back"; DialogButtonBox.buttonRole: DialogButtonBox.RejectRole }
-            Button { text: "Do it"; highlighted: true; DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole }
+            Button {
+                text: "Do it"; highlighted: true; DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                enabled: window.outside().length === 0 || acceptOutside.checked
+            }
         }
         onAccepted: {
             const actions = ["install", "remove", "run"].filter(a => window.idsFor(a).length)
@@ -278,7 +301,7 @@ ApplicationWindow {
             if (queue.length === 0) return
             const action = queue[0]
             queue = queue.slice(1)
-            backend.start(action, window.idsFor(action))
+            backend.start(action, window.idsFor(action), acceptOutside.checked)
         }
         title: backend.running ? (updating ? "Updating the catalog…" : "Working…") : (failed ? "Something failed: the log says what" : "Done")
         modal: true

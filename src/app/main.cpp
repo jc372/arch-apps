@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QIcon>
 #include <QQuickWindow>
 #include <QStandardPaths>
 #include <QTimer>
@@ -19,6 +20,7 @@ int main(int argc, char *argv[]) {
     app.setApplicationName("jigs");
     app.setApplicationDisplayName("Jigs");
     app.setDesktopFileName("com.thinhammer.jigs");
+    app.setWindowIcon(QIcon::fromTheme("com.thinhammer.jigs", QIcon(":/com.thinhammer.jigs.svg")));
     // --welcome: started at login by /etc/xdg/autostart. Opens once, the first time; after that it does nothing.
     const bool welcome = app.arguments().contains("--welcome");
     if (welcome) {

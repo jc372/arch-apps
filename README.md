@@ -4,6 +4,28 @@ Formerly Apps & Helpers (arch-apps); old links redirect here.
 
 Each catalog item is a jig: a short, readable guide that follows another project's installer.
 
+## Any distribution
+
+Jigs runs on Arch and Arch-based systems, Debian and Ubuntu, Fedora, openSUSE, and image-based systems such as Bazzite
+(Flathub only). Elsewhere than Arch, a jig is listed when it has a Flathub app or names its packages for that
+distro; package names are never guessed. Arch has by far the most coverage. The other distros are tested only with
+stand-in package managers (`test/policy.sh`), not yet on real installs.
+
+    bash install.sh              # build and install from a checkout; --no-gui without Qt 6.8
+
+## What you're trusting
+
+| Shown as | What it is | To install |
+|---|---|---|
+| (nothing) | the distro's own signed repos, or settings that come with Jigs | as usual |
+| ✓ Verified publisher | Flathub, published by the app's developer | as usual |
+| ⚠ Third party | another package repo, a community Flathub build, a signed project release, a source build | tick the box, or `--allow-third-party` |
+| ⚠ Vendor download | an `x86/` script: the app straight from its maker | you read and run it |
+| ✖ Unsigned | a repo or remote that doesn't check signatures, or an unsigned release | refused |
+
+The distro's repos come first. When only another repo has an app, a verified Flathub build is preferred. New jigs
+are reviewed as [CONTRIBUTING.md](CONTRIBUTING.md) says.
+
 The compatibility command `arch-apps` will be removed in a later release.
 
 The useful installers from CachyOS, Omarchy and Bazzite, for Arch Linux and Arch Linux ARM on laptops, in one app.
@@ -118,9 +140,14 @@ runs (`catalog/FORMAT`), and it's never older than the catalog in use. If any ch
 
 **Going back.** `sudo rm -rf /var/lib/arch-apps` returns to the catalog that came with the app.
 
-**Making a release** (maintainers): commit the catalog changes, then sign and push a tag from that commit:
+**Signing project releases.** `release_package` installs from a GitHub release only if its `SHA256SUMS` is signed
+(`data/release-signers`). On each release of Shrew or Fixtures, run `tools/sign-release.sh SHA256SUMS` and upload
+`SHA256SUMS.sig` with it.
 
-    git -c gpg.format=ssh -c user.signingkey=~/.ssh/jigs-catalog tag -s catalog-2026.12.15 -m "Catalog 2026.12.15"
+**Making a release** (maintainers): commit the catalog changes, run `python3 -I tools/check-catalog.py` and
+`bash test/policy.sh`, then sign and push a tag from that commit:
+
+    git -c gpg.format=ssh -c user.signingkey=~/.ssh/arch-apps-catalog tag -s catalog-2026.12.15 -m "Catalog 2026.12.15"
     git push origin catalog-2026.12.15
 
 A change that older apps can't run (a new step in `lib.sh` that items use, say) raises the number in `catalog/FORMAT`
@@ -130,6 +157,7 @@ and the `FORMAT` in `bin/jigs` together; apps that run the old format keep their
 
     cmake -S . -B build && cmake --build build
     build/jigs-gui                     # uses bin/jigs and catalog/ from this checkout
+    bash test/policy.sh                # the trust rules; changes nothing
 
 For development, `JIGS_SCREENSHOT=shot.png QT_QPA_PLATFORM=offscreen build/jigs-gui` saves the window
 once the catalog has loaded, then quits (`JIGS_SCREENSHOT_CATEGORY=Streaming` picks the page).
@@ -149,7 +177,7 @@ to say where an app or an install method comes from, and belong to their owners.
 
 - Bazzite (`ublue-os/bazzite`, Apache-2.0): the virtual monitor scripts in `catalog/files/`, changed as their
   headers say. The license is `catalog/files/LICENSE-bazzite-Apache-2.0`.
-- Omarchy (`basecamp/omarchy`) and CachyOS (`CachyOS/CachyOS-Welcome`, `CachyOS/packageinstaller`): the choice of
+- Omarchy (`omacom/omarchy`) and CachyOS (`CachyOS/CachyOS-Welcome`, `CachyOS/packageinstaller`): the choice of
   items and their steps, written again here, with each item naming its source.
 
 ## Packaging and the first login

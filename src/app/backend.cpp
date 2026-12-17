@@ -79,7 +79,7 @@ QString Backend::plan(const QString &action, const QStringList &ids) {
 
 QString Backend::source(const QString &id) { return capture({"show", id}); }
 
-void Backend::start(const QString &action, const QStringList &ids) {
+void Backend::start(const QString &action, const QStringList &ids, bool allowThirdParty) {
     if (m_run) return;
     m_log.clear();
     m_exitCode = 0;
@@ -102,6 +102,7 @@ void Backend::start(const QString &action, const QStringList &ids) {
         emit finished(m_exitCode == 0);
         refresh();
     });
-    m_run->start(m_tool, QStringList{action} + ids);
+    // Set only when you ticked the box in the review.
+    m_run->start(m_tool, QStringList{action} + ids + (allowThirdParty ? QStringList{"--allow-third-party"} : QStringList{}));
     emit runningChanged();
 }

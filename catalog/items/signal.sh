@@ -1,4 +1,4 @@
-# signal.sh: a catalog item; catalog/lib.sh explains the format.
+# signal.sh: a jig; catalog/lib.sh explains the format.
 NAME="Signal"
 SUMMARY="Private messages and calls, linked to Signal on your phone."
 CATEGORY="Communication"

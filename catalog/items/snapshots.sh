@@ -1,4 +1,4 @@
-# snapshots.sh: a catalog item; catalog/lib.sh explains the format.
+# snapshots.sh: a jig; catalog/lib.sh explains the format.
 NAME="Snapshots before every update"
 SUMMARY="Btrfs snapshots of the system before each update, bootable from Limine's menu if an update goes wrong, and Btrfs Assistant to browse and restore them."
 CATEGORY="System"

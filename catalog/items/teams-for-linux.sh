@@ -1,4 +1,4 @@
-# teams-for-linux.sh: a catalog item; catalog/lib.sh explains the format.
+# teams-for-linux.sh: a jig; catalog/lib.sh explains the format.
 NAME="Teams for Linux"
 SUMMARY="Microsoft Teams, in an unofficial client with an ARM build."
 CATEGORY="Communication"

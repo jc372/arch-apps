@@ -1,4 +1,4 @@
-# discord.sh: a catalog item; catalog/lib.sh explains the format.
+# discord.sh: a jig; catalog/lib.sh explains the format.
 NAME="Discord"
 CATEGORY="Communication"
 FROM="Popular on Linux"

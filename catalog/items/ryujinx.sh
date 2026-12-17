@@ -1,4 +1,4 @@
-# ryujinx.sh: a catalog item; catalog/lib.sh explains the format.
+# ryujinx.sh: a jig; catalog/lib.sh explains the format.
 NAME="Ryujinx (Ryubing)"
 SUMMARY="Nintendo Switch games."
 CATEGORY="Emulators"

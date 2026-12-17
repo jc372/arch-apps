@@ -1,4 +1,4 @@
-# mise.sh: a catalog item; catalog/lib.sh explains the format.
+# mise.sh: a jig; catalog/lib.sh explains the format.
 NAME="mise"
 SUMMARY="Installs and switches versions of Node, Python, Ruby, Go, Rust and more, per project."
 CATEGORY="Development"

@@ -1,4 +1,4 @@
-# teamspeak.sh: a catalog item; catalog/lib.sh explains the format.
+# teamspeak.sh: a jig; catalog/lib.sh explains the format.
 NAME="TeamSpeak 3"
 CATEGORY="Communication"
 FROM="Popular on Linux"

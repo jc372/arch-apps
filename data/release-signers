@@ -1,0 +1,3 @@
+# Public keys that sign the SHA256SUMS of releases Jigs installs from (thinhammer/shrew, thinhammer/fixtures),
+# in ssh-keygen's allowed signers format. Signatures use the namespace jigs-release: tools/sign-release.sh.
+jigs-release namespaces="jigs-release" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOdkA842QI29VyPukWWGIkWdT/+byJSsUK36I6OfGkre

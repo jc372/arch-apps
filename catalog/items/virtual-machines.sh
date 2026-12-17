@@ -1,4 +1,4 @@
-# virtual-machines.sh: a catalog item; catalog/lib.sh explains the format.
+# virtual-machines.sh: a jig; catalog/lib.sh explains the format.
 NAME="Virtual machines"
 SUMMARY="Virtual Machine Manager: run other operating systems in a window, at full speed with KVM. On ARM laptops that means ARM systems, such as Windows 11 on ARM and ARM Linux; x86 systems can't run there."
 CATEGORY="System"

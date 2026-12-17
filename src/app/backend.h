@@ -30,7 +30,7 @@ public:
     // The item's catalog file, exactly as it will run.
     Q_INVOKABLE QString source(const QString &id);
     // Do it: the root part asks for your password through pkexec.
-    Q_INVOKABLE void start(const QString &action, const QStringList &ids);
+    Q_INVOKABLE void start(const QString &action, const QStringList &ids, bool allowThirdParty = false);
     // What the last catalog update changed in an item, as a diff.
     Q_INVOKABLE QString diff(const QString &id);
     // Hides the "catalog updated" message until the next update.

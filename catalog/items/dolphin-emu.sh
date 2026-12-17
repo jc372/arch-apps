@@ -1,4 +1,4 @@
-# dolphin-emu.sh: a catalog item; catalog/lib.sh explains the format.
+# dolphin-emu.sh: a jig; catalog/lib.sh explains the format.
 NAME="Dolphin"
 SUMMARY="GameCube and Wii games."
 CATEGORY="Emulators"

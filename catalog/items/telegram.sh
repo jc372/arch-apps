@@ -1,4 +1,4 @@
-# telegram.sh: a catalog item; catalog/lib.sh explains the format.
+# telegram.sh: a jig; catalog/lib.sh explains the format.
 NAME="Telegram"
 SUMMARY="Telegram messaging."
 CATEGORY="Communication"

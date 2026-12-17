@@ -1,4 +1,4 @@
-# azahar.sh: a catalog item; catalog/lib.sh explains the format.
+# azahar.sh: a jig; catalog/lib.sh explains the format.
 NAME="Azahar"
 SUMMARY="Nintendo 3DS games."
 CATEGORY="Emulators"
