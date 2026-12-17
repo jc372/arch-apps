@@ -21,7 +21,7 @@ done
 
 here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 # Catalog updates: signed git tags (catalog-YYYY.MM.DD) on this repo, kept where only root can change them.
-STATE=/var/lib/arch-apps
+STATE=/var/lib/jigs
 REMOTE=https://github.com/thinhammer/jigs.git
 FORMAT=2   # the catalog format this program runs (catalog/FORMAT); a catalog in any other format is refused
 # Tests only: their own state folder, remote and key. Never as root, whose catalog, source and key are fixed.

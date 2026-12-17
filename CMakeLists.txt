@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(ArchApps VERSION 0.2.0 LANGUAGES CXX)
+project(Jigs VERSION 0.2.0 LANGUAGES CXX)
 include(GNUInstallDirs)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,7 +12,7 @@ if(JIGS_GUI)
     qt_standard_project_setup(REQUIRES 6.8)
 
     qt_add_executable(jigs-gui src/app/main.cpp src/app/backend.cpp)
-    qt_add_qml_module(jigs-gui URI ArchApps VERSION 1.0 QML_FILES src/ui/Main.qml src/ui/ItemCard.qml src/ui/Chip.qml)
+    qt_add_qml_module(jigs-gui URI Jigs VERSION 1.0 QML_FILES src/ui/Main.qml src/ui/ItemCard.qml src/ui/Chip.qml)
     qt_add_resources(jigs-gui icon PREFIX / BASE data FILES data/com.thinhammer.jigs.svg)
     target_link_libraries(jigs-gui PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 

@@ -483,7 +483,7 @@ out = ["# Apps and helpers for Arch Linux ARM, by type", "",
        "starts as `FEX program` (Omarchy's build doesn't start x86 programs on its own). "
        "Native alternatives are named where they exist.", "",
        "**Scripts for x86 apps.** Rows marked *Script* link to a script in `x86/` that installs that app for you "
-       "(no root) under `~/.local/share/arch-apps/x86/` and starts it through FEX-Emu. Read it first; "
+       "(no root) under `~/.local/share/jigs/x86/` and starts it through FEX-Emu. Read it first; "
        "`bash x86/<app>.sh plan` shows what it would run. `x86/lib.sh` holds what they share.", "",
        "Totals: " + ", ".join(f"{s} {counts.get(s, 0)}" for s in "✅🟡🟠❌➖"), ""]
 last_top = None

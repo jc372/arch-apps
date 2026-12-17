@@ -6,11 +6,11 @@
 #   bash x86/discord.sh remove    take it away again
 #
 # Where things go (nothing outside your home folder):
-#   ~/.local/share/arch-apps/x86/<app>/                      the vendor's files, as downloaded and unpacked
-#   ~/.local/share/arch-apps/x86/<app>/jigs-x86.txt     where they came from, when, and their SHA-256
-#   ~/.local/share/arch-apps/x86/bin/<app>                   the launcher: starts the app through FEX
+#   ~/.local/share/jigs/x86/<app>/                      the vendor's files, as downloaded and unpacked
+#   ~/.local/share/jigs/x86/<app>/jigs-x86.txt     where they came from, when, and their SHA-256
+#   ~/.local/share/jigs/x86/bin/<app>                   the launcher: starts the app through FEX
 #   ~/.local/share/applications/jigs-x86-<app>.desktop  its entry in the app menu
-#   ~/.local/share/arch-apps/x86/rootfs/Ubuntu_24_04.ero     x86 system files for apps with a window (below)
+#   ~/.local/share/jigs/x86/rootfs/Ubuntu_24_04.ero     x86 system files for apps with a window (below)
 #
 # Apps with a window need x86 graphics libraries (Mesa). Omarchy's FEX image leaves them out (its
 # mesa-aurora-fex-guest layer supplies them, but that replaces this system's Mesa with Omarchy's build), so the
@@ -25,7 +25,10 @@
 # usually do. If one doesn't start, its launcher prints FEX's error; `bash x86/<app>.sh remove` cleans up.
 set -euo pipefail
 
-X86_HOME=${XDG_DATA_HOME:-$HOME/.local/share}/arch-apps/x86
+X86_HOME=${XDG_DATA_HOME:-$HOME/.local/share}/jigs/x86
+# Apps installed before the rename stay where their launchers point.
+OLD_X86_HOME=${XDG_DATA_HOME:-$HOME/.local/share}/arch-apps/x86
+if [[ -d $OLD_X86_HOME && ! -d $X86_HOME ]]; then X86_HOME=$OLD_X86_HOME; fi
 APPS_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 ACTION=${1:-install}
 PLAN=0; [[ $ACTION == plan ]] && PLAN=1

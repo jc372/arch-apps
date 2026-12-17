@@ -12,7 +12,7 @@ Everything CachyOS (Hello and its package installer), Omarchy (its install menu)
 
 **x86 apps on ARM.** FEX-Emu (in [omarchy]) runs x86 Linux programs on ARM; Steam's ARM client already uses it for games. Omarchy's `fex-emu` brings its x86 system files (`fex-emu-rootfs-arch`); an x86 program then starts as `FEX program` (Omarchy's build doesn't start x86 programs on its own). Native alternatives are named where they exist.
 
-**Scripts for x86 apps.** Rows marked *Script* link to a script in `x86/` that installs that app for you (no root) under `~/.local/share/arch-apps/x86/` and starts it through FEX-Emu. Read it first; `bash x86/<app>.sh plan` shows what it would run. `x86/lib.sh` holds what they share.
+**Scripts for x86 apps.** Rows marked *Script* link to a script in `x86/` that installs that app for you (no root) under `~/.local/share/jigs/x86/` and starts it through FEX-Emu. Read it first; `bash x86/<app>.sh plan` shows what it would run. `x86/lib.sh` holds what they share.
 
 Totals: ✅ 278, 🟡 10, 🟠 17, ❌ 23, ➖ 13
 

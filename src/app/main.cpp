@@ -24,9 +24,10 @@ int main(int argc, char *argv[]) {
     // --welcome: started at login by /etc/xdg/autostart. Opens once, the first time; after that it does nothing.
     const bool welcome = app.arguments().contains("--welcome");
     if (welcome) {
-        const QString marker = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-            + "/arch-apps/welcome-shown";
-        if (QFileInfo::exists(marker)) return 0;
+        const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        const QString marker = config + "/jigs/welcome-shown";
+        // The second path is where it was before the rename.
+        if (QFileInfo::exists(marker) || QFileInfo::exists(config + "/arch-apps/welcome-shown")) return 0;
         QDir().mkpath(QFileInfo(marker).path());
         QFile file(marker);
         if (file.open(QIODevice::WriteOnly)) file.write("Jigs opened at the first login; delete this to see it again.\n");
@@ -35,7 +36,7 @@ int main(int argc, char *argv[]) {
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("backend", &backend);
     engine.rootContext()->setContextProperty("welcome", welcome);
-    engine.loadFromModule("ArchApps", "Main");
+    engine.loadFromModule("Jigs", "Main");
     if (engine.rootObjects().isEmpty()) return 1;
     // For development: JIGS_SCREENSHOT=file.png saves the window once the catalog has loaded, then quits.
     // JIGS_SCREENSHOT_CATEGORY picks the category shown first.

@@ -335,7 +335,7 @@ flathub_has() {
 installed() {
   [[ -z ${UNSUPPORTED:-} ]] || return 1
   if declare -F is_installed >/dev/null; then is_installed; return; fi
-  if [[ ${KIND:-} == script ]]; then [[ -x ${XDG_DATA_HOME:-$HOME/.local/share}/arch-apps/x86/bin/${SCRIPT%.sh} ]]; return; fi
+  if [[ ${KIND:-} == script ]]; then local d=${XDG_DATA_HOME:-$HOME/.local/share}; [[ -x $d/jigs/x86/bin/${SCRIPT%.sh} || -x $d/arch-apps/x86/bin/${SCRIPT%.sh} ]]; return; fi
   if (( ${#PACKAGES[@]} )) && pkg_installed "${PACKAGES[@]}"; then return 0; fi
   [[ -n ${FLATPAK:-} ]] && flatpak info --system "$FLATPAK" >/dev/null 2>&1
 }

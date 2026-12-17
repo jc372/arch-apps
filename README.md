@@ -120,8 +120,8 @@ The catalog (`catalog/`: the items and `lib.sh`) can be updated without a new ve
 in the app, or `jigs update` in a terminal. Nothing is downloaded until you ask.
 
 **What it does.** It fetches the catalog releases from this repository: git tags named `catalog-YYYY.MM.DD`, and
-nothing else. It takes the newest, checks it, and unpacks its `catalog/` and `x86/` into `/var/lib/arch-apps/current`.
-The catalog it replaces is kept in `/var/lib/arch-apps/previous`, so the app can show what changed.
+nothing else. It takes the newest, checks it, and unpacks its `catalog/` and `x86/` into `/var/lib/jigs/current`.
+The catalog it replaces is kept in `/var/lib/jigs/previous`, so the app can show what changed.
 
 **Why it asks for your password.** Items run as root when you install them. If the catalog were kept somewhere your
 account can write to, any program running as you could change an item and have it run as root at your next install.
@@ -138,7 +138,7 @@ runs (`catalog/FORMAT`), and it's never older than the catalog in use. If any ch
 **What changed.** After an update the app lists what's new, changed or removed. New and changed items are marked, and
 "What it runs" shows the change. `jigs status` and `jigs diff ITEM` show the same in a terminal.
 
-**Going back.** `sudo rm -rf /var/lib/arch-apps` returns to the catalog that came with the app.
+**Going back.** `sudo rm -rf /var/lib/jigs` returns to the catalog that came with the app.
 
 **Signing project releases.** `release_package` installs from a GitHub release only if its `SHA256SUMS` is signed
 (`data/release-signers`). On each release of Shrew or Fixtures, run `tools/sign-release.sh SHA256SUMS` and upload
@@ -185,7 +185,7 @@ to say where an app or an install method comes from, and belong to their owners.
 `packaging/PKGBUILD` builds the package from this checkout (`cd packaging && makepkg`). bootaarch's image build
 does that and puts the package on its USB stick; the installer adds it to the new system. The package installs
 `/etc/xdg/autostart/com.thinhammer.jigs-welcome.desktop`, which runs `jigs-gui --welcome` at login: the
-first time, it opens with a welcome banner and writes `~/.config/arch-apps/welcome-shown`; after that it exits
+first time, it opens with a welcome banner and writes `~/.config/jigs/welcome-shown`; after that it exits
 straight away. Delete that file to see the welcome again.
 
 `docs/SOURCES.md` lists, by type (Gaming split into stores and launchers, emulators, games and tools; then
@@ -213,7 +213,7 @@ it runs through FEX-Emu (in System), from a script in `x86/`. When Flathub adds 
 as Chrome's now does. SteamCMD and FEX-Emu are listed on ARM only.
 
 Jigs shows those scripts with an "Open script" button and never runs them: read one, then run it yourself
-(`bash x86/zoom.sh plan` first shows what it would do). They install for you only, under `~/.local/share/arch-apps/x86/`, need no root, check the vendor's
+(`bash x86/zoom.sh plan` first shows what it would do). They install for you only, under `~/.local/share/jigs/x86/`, need no root, check the vendor's
 SHA-256 where one is published, and record every download's SHA-256 next to the app. `x86/lib.sh` explains the
 layout, and why apps with a window use FEX's own Ubuntu 24.04 image (FEX_ROOTFS) rather than Omarchy's, which
 leaves out x86 Mesa. Each script's header says how far it has been tested.

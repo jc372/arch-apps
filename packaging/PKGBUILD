@@ -16,7 +16,7 @@ makedepends=(cmake)
 
 pkgver() {
   local version
-  version=$(sed -n 's/^project(ArchApps VERSION \([0-9.]*\).*/\1/p' "$startdir/../CMakeLists.txt")
+  version=$(sed -n 's/^project(Jigs VERSION \([0-9.]*\).*/\1/p' "$startdir/../CMakeLists.txt")
   printf '%s.r%s.g%s' "$version" "$(git -C "$startdir/.." rev-list --count HEAD)" "$(git -C "$startdir/.." rev-parse --short HEAD)"
 }
 
