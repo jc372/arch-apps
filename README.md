@@ -71,7 +71,7 @@ steps are in the item's file, and "What it runs" shows the whole file.
 
 | Category | Items | Following |
 |---|---|---|
-| thinhammer tools | Shrew (system monitor that watches the kernel log for the problems seen on the Zenbook A16), Fixtures for Plasma (Agents, Power, Tailscale) | thinhammer projects: [shrew](https://github.com/thinhammer/shrew), [fixtures](https://github.com/thinhammer/fixtures) |
+| thinhammer tools | AI agents widget, Battery widget, Screensavers, Shrew (system monitor that watches the kernel log for the problems seen on the Zenbook A16), Fixtures for Plasma (Agents, Power, Tailscale) | thinhammer projects: [shrew](https://github.com/thinhammer/shrew), [fixtures](https://github.com/thinhammer/fixtures) |
 | Streaming | Sunshine, virtual monitor for Sunshine, Moonlight, Tailscale | Bazzite's `ujust setup-sunshine` (the virtual monitor is its Plasma scripts), Omarchy |
 | Gaming | Steam, Heroic, RetroArch, gaming tools (MangoHud, Gamescope, GameMode), Xbox controllers | Omarchy's gaming installers, CachyOS, Bazzite |
 | AI & agents | Claude Code; on the Zenbook A16, Hexagon NPU | Omarchy's `omarchy-install-ai-cli`; Omarchy's `fastrpc` and A16 firmware with bootaarch's driver fix |

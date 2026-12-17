@@ -3,7 +3,7 @@ NAME="Battery saver"
 SUMMARY="For laptops with KDE Plasma: the built-in screen at 60 Hz instead of 120 (same picture, less power), the power saver profile whenever it runs on battery, dark mode (less power on OLED screens), and the Power widget, with its switch to stop charging at 80%."
 CATEGORY="System"
 FROM="jigs"
-NEEDS=(agents-widget)   # Fixtures for Plasma: the Power widget and its charge limit switch
+NEEDS=(power-widget)   # the Power widget and its charge limit switch
 # A laptop: a battery that powers the computer (a mouse's or a keyboard's battery has scope Device).
 for_this_machine() {
   local supply
